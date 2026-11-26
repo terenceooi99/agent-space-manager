@@ -147,12 +147,45 @@ export function isTargetInsideHub(targetPath, activePlugins = [], hubRoot = "") 
 }
 
 /**
+ * Resolves relative command/script paths in a plugin's mcp_config.json against pluginPath
+ * when the referenced file exists inside the plugin directory.
+ */
+export function resolvePluginMcpPaths(srvDef, pluginPath) {
+  if (!srvDef || typeof srvDef !== "object" || !pluginPath) return srvDef;
+  const resolved = { ...srvDef };
+  if (typeof resolved.command === "string" && resolved.command.trim()) {
+    const cmd = resolved.command.trim();
+    if (!path.isAbsolute(cmd) && (cmd.includes("/") || cmd.includes("\\") || cmd.startsWith("."))) {
+      const candidate = path.join(pluginPath, cmd);
+      if (fs.existsSync(candidate)) {
+        resolved.command = path.resolve(candidate);
+      }
+    }
+  }
+  if (Array.isArray(resolved.args)) {
+    resolved.args = resolved.args.map((arg) => {
+      if (typeof arg !== "string" || !arg.trim()) return arg;
+      const trimmed = arg.trim();
+      if (!path.isAbsolute(trimmed) && !trimmed.startsWith("-")) {
+        const candidate = path.join(pluginPath, trimmed);
+        if (fs.existsSync(candidate)) {
+          return path.resolve(candidate);
+        }
+      }
+      return arg;
+    });
+  }
+  return resolved;
+}
+
+/**
  * Collects all enabled skills, MCP server configs, rules, subagents, and hooks from the active plugin list.
  */
 export function collectEnabledComponents(allPlugins = [], enabledMap = {}) {
   const skills = []; // { name, sourceDir, pluginId }
   const seenSkills = new Set();
   const mcpServers = {}; // { [serverName]: serverDef }
+  const mcpServerPlugins = {}; // { [serverName]: pluginId }
   const rules = []; // { name, sourceFile, pluginId }
   const seenRules = new Set();
   const agents = []; // { name, sourceFile, pluginId }
@@ -225,7 +258,8 @@ export function collectEnabledComponents(allPlugins = [], enabledMap = {}) {
         const servers = parsed.mcpServers || parsed.servers || {};
         for (const [srvName, srvDef] of Object.entries(servers)) {
           if (srvDef && typeof srvDef === "object") {
-            mcpServers[srvName] = srvDef;
+            mcpServers[srvName] = resolvePluginMcpPaths(srvDef, plugin.path);
+            mcpServerPlugins[srvName] = plugin.id;
           }
         }
       } catch {}
@@ -268,7 +302,7 @@ export function collectEnabledComponents(allPlugins = [], enabledMap = {}) {
     }
   }
 
-  return { skills, mcpServers, rules, agents, hooks, apps, conflicts };
+  return { skills, mcpServers, mcpServerPlugins, rules, agents, hooks, apps, conflicts };
 }
 
 /**
@@ -933,6 +967,145 @@ export function syncJsonMcpServers(mcpSpec, mcpServers, prevOwnedKeys = []) {
   return { ownedKeys: nextOwned };
 }
 
+function normalizeMcpUrl(def) {
+  const raw = def?.url || def?.serverUrl || def?.httpUrl || "";
+  return String(raw).trim().replace(/\/+$/, "").toLowerCase();
+}
+
+function isRelativeScriptArg(arg) {
+  if (typeof arg !== "string" || !arg.trim()) return false;
+  const t = arg.trim();
+  if (path.isAbsolute(t) || t.startsWith("-")) return false;
+  return t.includes("/") || t.includes("\\") || /\.(m?js|cjs|py|ts|sh|exe)$/i.test(t);
+}
+
+function isEquivalentMcpEntry(standaloneName, standaloneDef, bundledName, bundledDef, pluginDirs = [], allPlugins = []) {
+  if (!standaloneDef || typeof standaloneDef !== "object" || !bundledDef || typeof bundledDef !== "object") {
+    return false;
+  }
+  const sUrl = normalizeMcpUrl(standaloneDef);
+  const bUrl = normalizeMcpUrl(bundledDef);
+  if (sUrl && bUrl && sUrl === bUrl) {
+    return true;
+  }
+
+  const sCmd = String(standaloneDef.command || "").trim().toLowerCase();
+  const bCmd = String(bundledDef.command || "").trim().toLowerCase();
+  const sArgs = Array.isArray(standaloneDef.args) ? standaloneDef.args.map((a) => String(a).trim()) : [];
+  const bArgs = Array.isArray(bundledDef.args) ? bundledDef.args.map((a) => String(a).trim()) : [];
+
+  if (sCmd && bCmd && sCmd === bCmd && sArgs.length === bArgs.length) {
+    const exactArgs = sArgs.every((a, i) => a.toLowerCase() === bArgs[i].toLowerCase());
+    if (exactArgs) {
+      if (standaloneName === bundledName) return true;
+      if (sArgs.length > 0 && isRelativeScriptArg(sArgs[0])) return true;
+    }
+
+    if (standaloneName === bundledName) {
+      const resolvedMatch = sArgs.every((sa, i) => {
+        const ba = bArgs[i];
+        if (sa.toLowerCase() === ba.toLowerCase()) return true;
+        return pluginDirs.some((dir) => {
+          const saRes = path.isAbsolute(sa) ? path.resolve(sa) : path.resolve(dir, sa);
+          const baRes = path.isAbsolute(ba) ? path.resolve(ba) : path.resolve(dir, ba);
+          return saRes.toLowerCase() === baRes.toLowerCase();
+        });
+      });
+      if (resolvedMatch) return true;
+    }
+  }
+
+  if (standaloneName === bundledName) {
+    const sStr = JSON.stringify(standaloneDef);
+    if (sStr.includes("AI Agent Space") || sStr.includes("agent-space-manager")) {
+      return true;
+    }
+    if (standaloneDef.command && isTargetInsideHub(standaloneDef.command, allPlugins)) return true;
+    if (sArgs.some((a) => isTargetInsideHub(a, allPlugins))) return true;
+  }
+
+  return false;
+}
+
+/**
+ * Removes standalone MCP entries from ~/.gemini/config/mcp_config.json when they duplicate
+ * an MCP server already provided by an installed plugin bundle in `bundleDir`.
+ */
+export function pruneDuplicateBundleMcpEntries(mcpSpec, bundleDir, allPlugins = [], activePluginMap = new Map()) {
+  if (!mcpSpec?.file || !fs.existsSync(mcpSpec.file)) return [];
+  const rootKey = mcpSpec.key || "mcpServers";
+
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(mcpSpec.file, "utf8"));
+  } catch {
+    return [];
+  }
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return [];
+  const container = doc[rootKey];
+  if (!container || typeof container !== "object" || Array.isArray(container)) return [];
+
+  // Collect MCP definitions from installed bundles in bundleDir and active plugins in activePluginMap
+  const bundledEntries = []; // { pluginId, pluginDirs, serverName, serverDef }
+  const seenSources = new Set();
+
+  const collectFromPluginDir = (pluginId, dirPath) => {
+    if (!dirPath) return;
+    const mcpFile = path.join(dirPath, "mcp_config.json");
+    const normKey = `${pluginId}::${path.resolve(mcpFile).toLowerCase()}`;
+    if (seenSources.has(normKey) || !fs.existsSync(mcpFile)) return;
+    seenSources.add(normKey);
+    try {
+      const parsed = JSON.parse(fs.readFileSync(mcpFile, "utf8"));
+      const servers = parsed.mcpServers || parsed.servers || {};
+      const sourcePlugin = allPlugins.find((p) => p.id === pluginId);
+      const dirs = [dirPath, sourcePlugin?.path].filter(Boolean);
+      for (const [srvName, srvDef] of Object.entries(servers)) {
+        if (srvDef && typeof srvDef === "object") {
+          bundledEntries.push({ pluginId, pluginDirs: dirs, serverName: srvName, serverDef: srvDef });
+        }
+      }
+    } catch {}
+  };
+
+  if (bundleDir && fs.existsSync(bundleDir)) {
+    try {
+      for (const ent of fs.readdirSync(bundleDir, { withFileTypes: true })) {
+        const subDir = path.join(bundleDir, ent.name);
+        let isDir = ent.isDirectory();
+        if (!isDir && ent.isSymbolicLink()) {
+          try { isDir = fs.statSync(subDir).isDirectory(); } catch {}
+        }
+        if (isDir) collectFromPluginDir(ent.name, subDir);
+      }
+    } catch {}
+  }
+
+  for (const [pluginId, sourcePath] of activePluginMap.entries()) {
+    collectFromPluginDir(pluginId, sourcePath);
+  }
+
+  if (bundledEntries.length === 0) return [];
+
+  const pruned = [];
+  for (const [srvName, srvDef] of Object.entries(container)) {
+    const match = bundledEntries.find((b) =>
+      isEquivalentMcpEntry(srvName, srvDef, b.serverName, b.serverDef, b.pluginDirs, allPlugins)
+    );
+    if (match) {
+      delete container[srvName];
+      pruned.push({ name: srvName, pluginId: match.pluginId, bundledServer: match.serverName });
+    }
+  }
+
+  if (pruned.length > 0) {
+    ensureBackupOnce(mcpSpec.file);
+    fs.writeFileSync(mcpSpec.file, JSON.stringify(doc, null, 2), "utf8");
+  }
+
+  return pruned;
+}
+
 /**
  * Formats a value as a TOML literal.
  */
@@ -1315,7 +1488,11 @@ export function writeHubCommunicationFiles(hubRoot, hubConfig, allPlugins = [], 
       try {
         const parsed = JSON.parse(fs.readFileSync(mcpFile, "utf8"));
         const srvs = parsed.mcpServers || parsed.servers || {};
-        Object.assign(allMcp, srvs);
+        for (const [srvName, srvDef] of Object.entries(srvs)) {
+          if (srvDef && typeof srvDef === "object") {
+            allMcp[srvName] = resolvePluginMcpPaths(srvDef, p.path);
+          }
+        }
       } catch {}
     }
     for (const r of p.rules || []) {

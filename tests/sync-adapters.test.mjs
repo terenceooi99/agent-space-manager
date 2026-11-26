@@ -288,4 +288,38 @@ describe("Feature 2 & 3: Native-Format Multi-Agent Adapters (Skills, MCP, Rules,
       sb.cleanup();
     }
   });
+
+  test("Relative script args inside plugin mcp_config.json are resolved to absolute paths for convert-mode agents", async () => {
+    const sb = makeSandbox();
+    try {
+      const lpDir = path.join(sb.hub, "plugins", "lightpanda");
+      fs.mkdirSync(lpDir, { recursive: true });
+      fs.writeFileSync(path.join(lpDir, "plugin.json"), JSON.stringify({ name: "lightpanda", version: "1.0.0" }), "utf8");
+      fs.writeFileSync(path.join(lpDir, "cdp_launcher.mjs"), "console.log('ok');\n", "utf8");
+      fs.writeFileSync(
+        path.join(lpDir, "mcp_config.json"),
+        JSON.stringify({ mcpServers: { lightpanda: { command: "node", args: ["cdp_launcher.mjs"] } } }, null, 2),
+        "utf8"
+      );
+
+      const m = await import("../manager.mjs");
+      const plugins = m.scanPlugins(sb.hub);
+      const ide = {
+        id: "claude-code",
+        name: "Claude Code",
+        agentType: "claude-code",
+        configPath: path.join(sb.home, ".claude", "skills"),
+        enabled: true,
+        plugins: { lightpanda: true },
+      };
+
+      const res = m.syncIdePlugins(ide, plugins);
+      assert.equal(res.success, true);
+
+      const claudeCfg = JSON.parse(fs.readFileSync(path.join(sb.home, ".claude.json"), "utf8"));
+      assert.deepEqual(claudeCfg.mcpServers.lightpanda.args, [path.resolve(lpDir, "cdp_launcher.mjs")]);
+    } finally {
+      sb.cleanup();
+    }
+  });
 });

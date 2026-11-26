@@ -248,12 +248,13 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("Mandatory Persistent Agent Rule:"), "Must include Mandatory Persistent Agent Rule section");
     assert.ok(content.includes("ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path"), "Must specify rule trigger on addendum, edit, or removal");
 
-    // 5. Must declare and display V1.7 version
-    assert.ok(content.includes('STORAGE_PROMPT_VERSION = "V1.7"'), "Must declare STORAGE_PROMPT_VERSION = 'V1.7'");
-    assert.ok(content.includes("Prompt V1.7") || content.includes("${STORAGE_PROMPT_VERSION}"), "Prompt text must include V1.7 version");
-    assert.ok(content.includes("Copy Prompt (${STORAGE_PROMPT_VERSION})"), "Button must show Copy Prompt (V1.7)");
+    // 5. Must declare and display V1.8 version
+    assert.ok(content.includes('STORAGE_PROMPT_VERSION = "V1.8"'), "Must declare STORAGE_PROMPT_VERSION = 'V1.8'");
+    assert.ok(content.includes("Prompt V1.8") || content.includes("${STORAGE_PROMPT_VERSION}"), "Prompt text must include V1.8 version");
+    assert.ok(content.includes("Copy Prompt (${STORAGE_PROMPT_VERSION})"), "Button must show Copy Prompt (V1.8)");
     assert.ok(content.includes("app.json") && content.includes("App Component Folder"), "Prompt must document app/ directory structure and app.json manifest");
     assert.ok(content.includes("No Duplicate Standalone Copies"), "Prompt must include No Duplicate Standalone Copies rule");
+    assert.ok(content.includes("mcp_config.json"), "Prompt must cover avoiding duplicate standalone mcp_config.json entries");
     assert.ok(content.includes("One-Time Rearrangement Stability"), "Prompt must include One-Time Rearrangement Stability");
     assert.ok(content.includes("Shared Folder") || content.includes("shared/"), "Prompt must include universal shared folder structure");
     assert.ok(content.includes("stagehand-fastcrw") && content.includes("joining skills"), "Prompt must specify subfolder naming after joining skills");
@@ -262,10 +263,10 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("trim and remove the plugin's registered intent keywords") || content.includes("trim middleware intents"), "Prompt must enforce trimming middleware intents on removal");
     assert.ok(content.includes("A-plan") && content.includes("B-plan"), "Prompt must include skill name collision rule prefixing plugin name (e.g. A-plan, B-plan)");
 
-    // 6. Index.html must display V1.7 on button
+    // 6. Index.html must display V1.8 on button
     const htmlPath = path.resolve("page", "index.html");
     const htmlContent = fs.readFileSync(htmlPath, "utf8");
-    assert.ok(htmlContent.includes("Copy Prompt (V1.7)"), "index.html must display Copy Prompt (V1.7) on button");
+    assert.ok(htmlContent.includes("Copy Prompt (V1.8)"), "index.html must display Copy Prompt (V1.8) on button");
   });
 
   await t.test("Persistent Rule File: .agents/rules/components-storage-upstream-rule.md conforms to safety invariants", () => {

@@ -150,7 +150,7 @@ test("App Component Suite: Discovery, Bridging, Toggle, Workability & UI", async
     }
   });
 
-  await t.test("UI files expose App component count, category tab, App badge tag, and Copy Prompt V1.7", () => {
+  await t.test("UI files expose App component count, category tab, App badge tag, and Copy Prompt V1.8", () => {
     const html = fs.readFileSync(path.resolve("page", "index.html"), "utf8");
     const css = fs.readFileSync(path.resolve("page", "style.css"), "utf8");
     const appJs = fs.readFileSync(path.resolve("page", "app.js"), "utf8");
@@ -160,7 +160,7 @@ test("App Component Suite: Discovery, Bridging, Toggle, Workability & UI", async
     assert.ok(html.includes('id="cpAppsInput"'), "index.html must include cpAppsInput custom path override");
     assert.ok(css.includes(".badge-app"), "style.css must style .badge-app");
     assert.ok(appJs.includes('badge-app">App</span>'), "app.js must render App tag in Components & Plugins list");
-    assert.ok(appJs.includes('STORAGE_PROMPT_VERSION = "V1.7"'), "app.js must bump Copy Prompt to V1.7");
+    assert.ok(appJs.includes('STORAGE_PROMPT_VERSION = "V1.8"'), "app.js must bump Copy Prompt to V1.8");
     assert.ok(appJs.includes("<Components Storage Path>/") && appJs.includes("app.json"), "Copy Prompt must describe app/ structure and app.json");
   });
 });

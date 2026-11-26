@@ -345,4 +345,79 @@ describe("Feature 3 & 6: Antigravity Bundle Sync, Unlinking & Foreign Link Prese
       sb.cleanup();
     }
   });
+
+  test("Antigravity bundle mode does not duplicate bundled plugin MCPs/hooks into mcp_config.json and prunes pre-existing duplicates while preserving user MCPs", async () => {
+    const sb = makeSandbox();
+    try {
+      // Add a plugin with relative script path (like lightpanda/cdp_launcher.mjs)
+      const lpDir = path.join(sb.hub, "plugins", "lightpanda");
+      fs.mkdirSync(lpDir, { recursive: true });
+      fs.writeFileSync(path.join(lpDir, "plugin.json"), JSON.stringify({ name: "lightpanda", version: "1.0.0" }), "utf8");
+      fs.writeFileSync(path.join(lpDir, "cdp_launcher.mjs"), "console.log('ok');\n", "utf8");
+      fs.writeFileSync(
+        path.join(lpDir, "mcp_config.json"),
+        JSON.stringify({ mcpServers: { lightpanda: { command: "node", args: ["cdp_launcher.mjs"] } } }, null, 2),
+        "utf8"
+      );
+
+      const m = await import("../manager.mjs");
+      const plugins = m.scanPlugins(sb.hub);
+      const geminiCfg = path.join(sb.home, ".gemini", "config");
+      const agyConfig = path.join(geminiCfg, "plugins");
+      fs.mkdirSync(geminiCfg, { recursive: true });
+
+      // Pre-seed mcp_config.json with duplicates of bundled plugins + a custom user MCP
+      const mcpConfigPath = path.join(geminiCfg, "mcp_config.json");
+      fs.writeFileSync(
+        mcpConfigPath,
+        JSON.stringify(
+          {
+            mcpServers: {
+              "alpha-mcp": { command: "npx", args: ["-y", "@alpha/mcp-server"] },
+              lightpanda: { command: "node", args: ["cdp_launcher.mjs"] },
+              "user-custom-mcp": { command: "python", args: ["my_custom_server.py"] },
+            },
+          },
+          null,
+          2
+        ),
+        "utf8"
+      );
+
+      const ide = {
+        id: "antigravity",
+        name: "Antigravity",
+        agentType: "antigravity",
+        configPath: agyConfig,
+        enabled: true,
+        plugins: { "alpha-plugin": true, lightpanda: true },
+      };
+
+      const res = m.syncIdePlugins(ide, plugins);
+      assert.equal(res.success, true);
+
+      // Bundled plugin MCP configs must exist inside the plugin bundles
+      assert.equal(fs.existsSync(path.join(agyConfig, "alpha-plugin", "mcp_config.json")), true);
+      assert.equal(fs.existsSync(path.join(agyConfig, "lightpanda", "mcp_config.json")), true);
+      assert.equal(fs.existsSync(path.join(agyConfig, "lightpanda", "cdp_launcher.mjs")), true);
+
+      // Top-level mcp_config.json must NOT contain bundled plugin MCPs (including pre-existing duplicates),
+      // while preserving user-custom-mcp and creating .asm-bak
+      assert.equal(fs.existsSync(`${mcpConfigPath}.asm-bak`), true);
+      const afterMcp = JSON.parse(fs.readFileSync(mcpConfigPath, "utf8"));
+      assert.equal(Boolean(afterMcp.mcpServers["alpha-mcp"]), false, "alpha-mcp must not be duplicated in mcp_config.json");
+      assert.equal(Boolean(afterMcp.mcpServers["alpha-http"]), false, "alpha-http must not be duplicated in mcp_config.json");
+      assert.equal(Boolean(afterMcp.mcpServers["lightpanda"]), false, "lightpanda relative-path duplicate must be pruned from mcp_config.json");
+      assert.ok(afterMcp.mcpServers["user-custom-mcp"], "User custom MCP must be preserved");
+
+      // Bundled hooks must not be duplicated into top-level ~/.gemini/config/hooks.json
+      const hooksJsonPath = path.join(geminiCfg, "hooks.json");
+      if (fs.existsSync(hooksJsonPath)) {
+        const afterHooks = JSON.parse(fs.readFileSync(hooksJsonPath, "utf8"));
+        assert.equal(Object.keys(afterHooks.hooks || {}).length, 0);
+      }
+    } finally {
+      sb.cleanup();
+    }
+  });
 });

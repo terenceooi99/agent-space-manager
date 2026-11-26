@@ -32,6 +32,7 @@ import {
   syncFlattenedSkills,
   syncSkillSlashCommands,
   syncJsonMcpServers,
+  pruneDuplicateBundleMcpEntries,
   syncTomlMcpServers,
   syncMarkdownRulesBlock,
   syncOwnedFiles,
@@ -829,6 +830,49 @@ export function detectDuplicateStandalones(
   scanDirForDuplicates(targetDirs.skillsDir, "skill", skillEntries);
   scanDirForDuplicates(targetDirs.rulesDir, "rule", ruleEntries);
   scanDirForDuplicates(targetDirs.agentsDir, "agent", agentEntries);
+
+  // Detect any remaining standalone MCP entries in mcp_config.json that collide with installed/enabled plugin bundles
+  if (targetDirs.mcpFile && fs.existsSync(targetDirs.mcpFile)) {
+    try {
+      const mcpDoc = JSON.parse(fs.readFileSync(targetDirs.mcpFile, "utf8"));
+      const mcpContainer = mcpDoc?.mcpServers || mcpDoc?.servers || {};
+      const mcpOwnerMap = new Map(); // serverName -> pluginId
+      for (const p of allPlugins) {
+        if (!p || p.isRootSkills || p.isApp) continue;
+        if (enabledMap && enabledMap[p.id] !== true) continue;
+        for (const mName of p.mcps || []) {
+          mcpOwnerMap.set(mName, p.id);
+        }
+      }
+      if (targetDirs.bundleDir && fs.existsSync(targetDirs.bundleDir)) {
+        for (const ent of fs.readdirSync(targetDirs.bundleDir, { withFileTypes: true })) {
+          const bMcp = path.join(targetDirs.bundleDir, ent.name, "mcp_config.json");
+          if (!fs.existsSync(bMcp)) continue;
+          try {
+            const bDoc = JSON.parse(fs.readFileSync(bMcp, "utf8"));
+            for (const mName of Object.keys(bDoc?.mcpServers || bDoc?.servers || {})) {
+              if (!mcpOwnerMap.has(mName)) mcpOwnerMap.set(mName, ent.name);
+            }
+          } catch {}
+        }
+      }
+      for (const srvName of Object.keys(mcpContainer)) {
+        const pluginId = mcpOwnerMap.get(srvName);
+        if (pluginId) {
+          conflicts.push({
+            type: "duplicate-standalone",
+            category: "mcp",
+            name: srvName,
+            existingPath: targetDirs.mcpFile,
+            pluginId,
+            pluginComponent: srvName,
+            reason: `standalone MCP "${srvName}" duplicates plugin "${pluginId}"`,
+          });
+        }
+      }
+    } catch {}
+  }
+
   return conflicts;
 }
 
@@ -1835,14 +1879,33 @@ export function syncIdePlugins(ide, allPlugins = []) {
       }
     }
 
+    // In bundle mode (e.g. Antigravity), MCP servers and hooks belonging to an enabled plugin
+    // bundle are already discovered natively from bundleDir/<plugin>/mcp_config.json (and hooks.json).
+    // Writing them again to ~/.gemini/config/mcp_config.json causes Antigravity to launch duplicate
+    // MCP server processes (and breaks relative script paths like cdp_launcher.mjs).
+    const standaloneMcpServers = {};
+    const mcpSources = components.mcpServerPlugins || {};
+    for (const [srvName, srvDef] of Object.entries(components.mcpServers || {})) {
+      const sourcePluginId = mcpSources[srvName];
+      if (!sourcePluginId || !activePluginMap.has(sourcePluginId)) {
+        standaloneMcpServers[srvName] = srvDef;
+      }
+    }
+    const standaloneHooks = (components.hooks || []).filter(
+      (h) => !h?.pluginId || !activePluginMap.has(h.pluginId)
+    );
+
     if (paths.mcp) {
       const prevKeys = (prevState.jsonKeys && prevState.jsonKeys[paths.mcp.file]) || [];
-      const jsonRes = syncJsonMcpServers(paths.mcp, components.mcpServers, prevKeys);
+      const jsonRes = syncJsonMcpServers(paths.mcp, standaloneMcpServers, prevKeys);
       if (jsonRes.ownedKeys.length > 0) nextJsonKeys[paths.mcp.file] = jsonRes.ownedKeys;
+      if (isGeminiIde) {
+        pruneDuplicateBundleMcpEntries(paths.mcp, bundleDir, allPlugins, activePluginMap);
+      }
     }
     if (paths.hooks) {
       const prevHooks = (prevState.jsonKeys && prevState.jsonKeys[paths.hooks.file]) || [];
-      const hookRes = syncJsonHooks(paths.hooks, components.hooks, prevHooks);
+      const hookRes = syncJsonHooks(paths.hooks, standaloneHooks, prevHooks);
       if (hookRes.ownedKeys.length > 0) nextJsonKeys[paths.hooks.file] = hookRes.ownedKeys;
     }
 
@@ -1873,6 +1936,8 @@ export function syncIdePlugins(ide, allPlugins = []) {
           skillsDir: paths.skills || path.join(geminiConfigDir, "skills"),
           rulesDir: (paths.rules?.dir || paths.rulesDir?.dir || path.join(geminiConfigDir, "rules")),
           agentsDir: (paths.agents?.dir || paths.agentsDir?.dir || path.join(geminiConfigDir, "agents")),
+          mcpFile: paths.mcp?.file || path.join(geminiConfigDir, "mcp_config.json"),
+          bundleDir,
         },
         nextFiles,
         allOwnedLinks

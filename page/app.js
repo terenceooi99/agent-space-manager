@@ -3378,7 +3378,7 @@
     }
 
     // Standardize Storage Structure Prompt Copy Button (with version display)
-    const STORAGE_PROMPT_VERSION = "V1.7";
+    const STORAGE_PROMPT_VERSION = "V1.8";
     const btnCopyPrompt = $("btnCopyStoragePrompt");
     if (btnCopyPrompt) {
       const originalText = `Copy Prompt (${STORAGE_PROMPT_VERSION})`;
@@ -3390,130 +3390,42 @@
 
         const promptText = `[Components Storage Specification & Upstream Rules Prompt ${STORAGE_PROMPT_VERSION}]
 
-Please organize and force our Components Storage file structure to strictly adhere to the standard plugin and app specification, record mandatory upstream source links, eliminate decentralized component updaters, ensure complete plugin/app uninstallation cleanup, enforce UTF-8 without BOM encoding, respect one-time rearrangement stability, define universal shared and app folder specifications, maintain dynamic Smart Middleware intent rules, and install a persistent agent rule:
+${targetPathHeader}Organize Components Storage to match this layout, rules, and cleanup invariants:
 
-${targetPathHeader}1. Directory Structure Specification:
-Components Storage root (e.g. \`<Components Storage Path>\`) contains plugins, standalone apps, optional standalone skills, hub configuration, and a shared cross-agent communication/data directory:
-
+1. Directory Structure:
 <Components Storage Path>/
-├── plugins/          # Standard plugin directory
-│   └── <plugin-name>/
-│       ├── plugin.json       # Required manifest file (must include "upstream" source URL)
-│       ├── mcp_config.json   # Optional MCP server definitions
-│       ├── hooks.json        # Optional hooks definition
-│       ├── skills/           # Optional skills directory
-│       │   └── <upstream GitHub name/self (if self created)-skill-name>/
-│       │       └── SKILL.md  # Must include upstream: <url> in YAML frontmatter
-│       ├── agents/           # Optional subagent definition templates
-│       │   └── <upstream GitHub name/self (if self created)-agent-name>.md  # Must include upstream in frontmatter
-│       └── rules/            # Optional rules directory
-│           └── <upstream GitHub name/self (if self created)-rule-name>.md    # Must include upstream in frontmatter
-├── app/              # Standalone application runtimes, browser binaries & desktop/CLI tools
-│   └── <app-name>/
-│       ├── app.json          # Required app manifest ("id", "name", "version", "description", "upstream", optional "env"/"executable")
-│       └── <runtime-files>/  # Self-contained app binaries, browser builds (e.g. ms-playwright), or runtime assets
-├── shared/           # Cross-agent IPC, discovery registry, handoff, and shared tools directory
-│   ├── agent-connectors.json # Cross-agent messaging and discovery registry (active IDE agents & capabilities)
-│   ├── handoff/              # Cross-agent delegation and task handoff inboxes
-│   │   └── <agent-id>/       # Target agent inbox queue
-│   ├── _upstream_backups/    # Pre-update backups and component snapshots
-│   ├── middleware-intents.json # Dynamic user & agent Smart Middleware intent keyword registry
-│   └── <shared-tool-dirs>/   # Shared runtime states, engines, caches; subfolders are named after their joining skills (e.g. stagehand-fastcrw joining stagehand and fastcrw, omniroute)
-├── skills/           # Standalone or migrated skills
-├── hub-config.json   # Hub configuration
-├── plugins.json      # Discovered/registered plugins index
-├── apps.json         # Discovered/registered apps index
-└── skills.json       # Discovered/registered skills index
+├── plugins/<plugin-name>/    # plugin.json ("upstream" required), optional mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
+├── app/<app-name>/           # app.json ("id", "name", "version", "description", "upstream", optional "env"/"executable") + runtime files (e.g. ms-playwright; never in shared/)
+├── shared/                   # agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, and joint skill dirs (named after joining skills, e.g. stagehand-fastcrw)
+├── skills/                   # Standalone skills only
+└── hub-config.json, plugins.json, apps.json, skills.json
 
-Duplicate Naming, Skill Collision Avoidance & No Duplicate Standalone Rule:
-- Skill Name Collisions Across Plugins: To avoid skill name collision across plugins, if a skill with the same name exists in two or more different plugins (e.g. a skill called "plan" in 2 different plugins called A and B), name the skill in each plugin by prefixing it with its plugin name (e.g. name the skill "plan" in A as "A-plan", and in B as "B-plan") so each skill has a distinct identifier without namespace collisions.
-- Other Component Duplicate Collisions: If two or more other components (plugins, apps, agents, rules, MCPs, or standalone skills) coincidentally have the same name, append \`-1\`, \`-2\`, etc. sequentially (e.g. \`<name>-1\`, \`<name>-2\`) so every component has a unique name without colliding or overwriting.
-- No Duplicate Standalone Copies: NEVER leave or create a standalone copy in \`<Components Storage Path>/skills/\`, \`rules/\`, \`agents/\`, or directly inside IDE native directories (e.g. \`~/.gemini/config/skills/\`, \`~/.gemini/config/rules/\`, \`~/.cursor/rules/\`, \`~/.claude/\`) when that component belongs to a plugin in \`plugins/<plugin-name>/\`. Whenever installing or migrating a plugin, check for existing standalone or unprefixed copies matching the same \`upstream\` URL or base name (e.g. \`trail-code-auto.md\` vs \`trailhq-trail-code-auto.md\`) and move or remove the standalone copy so only the plugin-scoped copy remains.
+2. Collision Avoidance & No Duplicate Standalone Copies:
+- Skill Name Collisions: Prefix colliding skill names across plugins with the plugin name (e.g. A-plan, B-plan). Disambiguate other name collisions with -1, -2, etc.
+- No Duplicate Standalone Copies: NEVER leave standalone copies in root \`skills/\`, \`rules/\`, \`agents/\`, or IDE native configs (\`~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}\`, \`~/.cursor/rules/\`, \`~/.claude/\`) when a component belongs to \`plugins/<plugin-name>/\`. Remove/migrate any pre-existing standalone duplicate matching the same \`upstream\`, name, or MCP server.
+- Plugin-Scoped MCP Paths: Keep relative script args (e.g. \`cdp_launcher.mjs\`) inside \`plugins/<plugin-name>/mcp_config.json\`—never copy relative plugin-internal args into top-level IDE \`mcp_config.json\`.
 
-2. Shared Folder & App Component Specifications (<Components Storage Path>/shared & <Components Storage Path>/app):
-A. Shared Folder (<Components Storage Path>/shared):
-The shared directory serves as the centralized cross-agent IPC, discovery, and shared coordination layer across all supported AI coding agents (Antigravity, Cursor, Windsurf, Claude Code, OpenCode, VS Code Copilot, etc.):
-- agent-connectors.json: Global discovery registry tracking connected agent profiles, capability flags, root config paths, and communication bridges.
-- handoff/: Inter-agent handoff queues. Enables asynchronous task delegation and context packet transfers between agents across different IDEs.
-- _upstream_backups/: Centralized safety backups created prior to weekly upstream component updates or synchronization runs.
-- middleware-intents.json: Dynamic intent keyword registry for Smart Middleware. Maps tool patterns (e.g. docker, database, git) to user intent keywords so Smart Middleware dynamically surfaces domain tools without exceeding LLM context limits.
-- Shared Tooling & State Subfolder Naming: Shared runtime caches and routing engines accessible universally across all connected agents without redundant duplication. Any subfolder created in shared/ for collaborating skills MUST be named after the joining skills (e.g. \`stagehand-fastcrw\` representing the joint operation of \`stagehand\` and \`fastcrw\`).
-- Invariant: Never treat the shared/ directory or its internal files as loose components, and never delete or clear user-managed handoffs or shared configs during plugin cleanup.
+3. Shared Folder & App Component Folder:
+- Shared Folder (\`shared/\`): Preserve \`agent-connectors.json\`, \`handoff/\`, \`_upstream_backups/\`, \`middleware-intents.json\`, and joint tool dirs named after joining skills (e.g. \`stagehand-fastcrw\`); never treat \`shared/\` as removable.
+- App Component Folder (\`app/\`): Store standalone runtimes/binaries in \`app/<app-name>/\` with \`app.json\` (UTF-8 No BOM).
 
-B. App Component Folder (<Components Storage Path>/app):
-The app directory stores standalone, toggleable application runtimes, browser engines, and external binaries (e.g. \`ms-playwright\`):
-- Directory Layout: Each app resides in \`<Components Storage Path>/app/<app-name>/\` and MUST contain an \`app.json\` manifest at its root (strict UTF-8 No BOM), alongside its runtime/binary files (such as \`chromium-1243/\`, \`ffmpeg-1011/\`, etc.). Never place standalone binary runtimes like \`ms-playwright\` inside \`shared/\`.
-- Required \`app.json\` Content:
-  \`\`\`json
-  {
-    "id": "<app-name>",
-    "name": "<app-name>",
-    "version": "1.0.0",
-    "description": "Concise description of the standalone application runtime",
-    "upstream": "https://github.com/<owner>/<repo>",
-    "env": {
-      "OPTIONAL_ENV_VAR": "."
-    },
-    "executable": "optional/relative/path/to/binary"
-  }
-  \`\`\`
-- IDE Bridging & Toggling: Agent Space Manager discovers each subfolder in \`app/\` as an \`App\` component (tagged \`App\` in Components & Plugins) that can be toggled ON/OFF per connected IDE or project, linking via directory junction into \`<agent-config>/apps/<app-name>\` (e.g. \`~/.gemini/config/apps/ms-playwright\`). For tools relying on environment variables (such as \`PLAYWRIGHT_BROWSERS_PATH\` for \`ms-playwright\`), ensure the user environment variable points to \`<Components Storage Path>/app/<app-name>\`.
+4. Mandatory Upstream Links:
+- \`plugin.json\` & \`app.json\`: Include \`"upstream": "https://github.com/<owner>/<repo>"\`.
+- \`SKILL.md\`, \`rules/*.md\`, \`agents/*.md\`: Include \`upstream: "https://github.com/<owner>/<repo>"\` in YAML frontmatter.
 
-3. Mandatory Upstream Links:
-For EVERY component (plugin, app, skill, rule, agent, MCP) installed in Components Storage Path:
-- Identify and record the upstream source link (GitHub repository URL, official documentation URL, or author registry link) where the component was saved or fetched from:
-  * In plugin.json: Include "upstream": "https://github.com/<owner>/<repo>" (or source repository URL).
-  * In app.json: Include "upstream": "https://github.com/<owner>/<repo>" (or source repository URL).
-  * In SKILL.md: Include upstream: "https://github.com/<owner>/<repo>" in the YAML frontmatter.
-  * In rules (*.md): Include upstream: "https://github.com/<owner>/<repo>" in the YAML frontmatter.
-  * In agents (*.md): Include upstream: "https://github.com/<owner>/<repo>" in the YAML frontmatter.
+5. Complete Plugin & App Removal & Cleanup:
+- Concurrently remove ALL components related to that plugin or app: its \`plugins/\` or \`app/\` folder, bridged skills/agents/rules/apps junctions, MCP/hook entries, and trim and remove the plugin's registered intent keywords from \`shared/middleware-intents.json\`.
 
-4. Complete Plugin & App Removal & Cleanup:
-When the user asks to remove, delete, or uninstall a plugin or app:
-- Remove the plugin directory (\`plugins/<plugin-name>/\`) or app directory (\`app/<app-name>/\`).
-- Concurrently remove ALL components related to that plugin or app across Components Storage and connected agent configs:
-  * Associated skills in the plugin's skills/ directory and any bridged skill links.
-  * Associated subagents in agents/ and any bridged agent definitions.
-  * Associated rules in rules/ and any bridged rule files or managed rule sections.
-  * Associated MCP server definitions in mcp_config.json and their bridged entries.
-  * Associated hooks in hooks.json and their bridged hook entries.
-  * Associated bridged app junctions in \`<agent-config>/apps/<app-name>\`.
-  * Associated Smart Middleware intent entries in <Components Storage Path>/shared/middleware-intents.json: trim and remove the plugin's registered intent keywords and tool patterns so no dead or stale intent entries remain for uninstalled tools.
-- Ensure no orphaned components, dangling junctions/symlinks, ghost configuration entries, or leftover intent keywords associated with the removed plugin or app remain.
+6. Centralized Weekly Update Checking & UTF-8 No BOM & Stability:
+- Centralized Weekly Update Checking: Remove and DO NOT create individual, local, or decentralized update scripts (\`update_checker.mjs\`, \`update_check_state.json\`); Agent Space Manager checks updates centrally on Monday whenever the user starts up Magpie.
+- Strict UTF-8 No BOM: Write all JSON/Markdown files in UTF-8 without BOM (never PowerShell 5.1 \`Out-File\`/\`Set-Content\` defaults).
+- One-Time Rearrangement Stability: If Components Storage was already arranged once, do not reorganize existing folders again unless explicitly requested.
 
-5. Centralized Weekly Update Checking (No Decentralized Scripts):
-- Remove and DO NOT create individual, local, or decentralized update scripts (such as update_checker.mjs or update_check_state.json) inside component folders.
-- Update checking for all components in Components Storage Path is centralized once per week in this Agent Space Manager plugin (running automatically on the first day starting on Monday whenever the user starts up Magpie).
-- Prune any obsolete local component update checking scripts or decentralized state files.
+7. Initial Run Seeding & Smart Middleware Intents (\`shared/middleware-intents.json\`):
+- Initial Run Seeding: If \`shared/middleware-intents.json\` is missing or incomplete, inspect \`plugins/\` (\`plugin.json\`, \`mcp_config.json\`, \`skills/\`) and generate the initial shared/middleware-intents.json mapping tool patterns and intent keywords. Update on component add; trim on removal.
 
-6. Mandatory File Encoding (Strict UTF-8 Without BOM):
-- ALL manifest and configuration files (plugin.json, app.json, mcp_config.json, hooks.json, SKILL.md, and *.md) MUST be written strictly in standard UTF-8 without Byte Order Mark (UTF-8 No BOM).
-- NEVER output or save files with a UTF-8 BOM (\\uFEFF or byte sequence 0xEF, 0xBB, 0xBF). A BOM header corrupts JSON parsing across IDEs and tools, leading to "Invalid plugin.json" or "Invalid app.json" errors.
-- If executing file writes via Windows PowerShell (5.1), avoid standard Out-File or Set-Content defaults; always write without BOM using Node.js fs.writeFileSync(path, content, "utf8"), PowerShell 7 -Encoding utf8NoBOM, or [System.IO.File]::WriteAllText($path, $content, (New-Object System.Text.UTF8Encoding($false))).
-
-7. One-Time Rearrangement Stability:
-- If the rearrangement of the file structure in Components Storage Path has already been executed once using this prompt, STOP rearranging or moving existing directory/file structures on subsequent runs unless the user explicitly requests a rearrangement.
-- Preserve already-organized components in their current locations to prevent directory churn and broken path references.
-
-8. Dynamic Smart Middleware Intent Lifecycle & Initial Run Seeding (shared/middleware-intents.json):
-- Initial Run Seeding: On the first initial run of this instruction prompt, or whenever <Components Storage Path>/shared/middleware-intents.json is missing or does not yet include all currently installed components, inspect all existing plugins in plugins/ (and their plugin.json, mcp_config.json, and skill definitions), identify their tool names and capabilities, and generate the initial shared/middleware-intents.json personal layer mapping each existing tool to relevant intent keywords and tool patterns.
-- Component Addendum: Whenever adding or installing new components with tools, register or update their intent keywords and tool patterns in <Components Storage Path>/shared/middleware-intents.json (e.g. {"<category>": {"toolPatterns": ["..."], "intentKeywords": ["..."]}}).
-- Component Removal & Trimming: Whenever removing or uninstalling any plugin/component, trim and delete its corresponding intent entries from shared/middleware-intents.json so no stale or orphaned tool mappings remain.
-- Rationale: Keeps the Smart Middleware dynamic, clean, and user-personalized while keeping the core middleware engine fully updatable from upstream origin.
-
-9. Mandatory Persistent Agent Rule:
-Install and persist a dedicated rule in your agent's rule system (e.g. .agents/rules/components-storage-upstream-rule.md or .cursor/rules/components-storage-upstream-rule.mdc) that is ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path (${storagePath || "Components Storage Path"}):
-- Rule Trigger: Addendum, creation, edit, or removal of any component in Components Storage Path.
-- Rule Invariant 1: Ensure strict compliance with the plugin, app/, and shared/ directory structures above; place standalone application runtimes and browser binaries (e.g. ms-playwright) in app/<app-name>/ with a valid app.json manifest (never in shared/); avoid skill name collisions across plugins by prefixing the skill with its plugin name (e.g. a skill called 'plan' in plugins A and B is named 'A-plan' and 'B-plan'), disambiguate any other coincidental duplicate component names by appending -1, -2, etc. sequentially, and never leave duplicate standalone copies in root skills/rules/agents or IDE native config directories when the component belongs to a plugin (remove or migrate any pre-existing standalone/unprefixed copy matching the same upstream URL or base name).
-- Rule Invariant 2: Always add and preserve the upstream link in the component's manifest (plugin.json, app.json) or frontmatter.
-- Rule Invariant 3: Complete removal cleanup — when removing a plugin or app, all components related to it (skills, agents, rules, MCP servers, hooks, bridged app junctions) AND its entries in shared/middleware-intents.json must be cleanly removed and trimmed with no orphaned leftovers.
-- Rule Invariant 4: Never introduce decentralized or component-level update scripts; all update checking is handled centrally by the Agent Space Manager plugin on Monday startup.
-- Rule Invariant 5: Never write files with a UTF-8 BOM header; always enforce UTF-8 No BOM encoding across plugin.json, app.json, mcp_config.json, hooks.json, and markdown files.
-- Rule Invariant 6: One-Time Rearrangement Stability — if file rearrangement was already performed once, never rearrange or move existing structure again on subsequent prompt runs unless explicitly requested by the user.
-- Rule Invariant 7: Universal Shared Directory Preservation & Naming — preserve <Components Storage Path>/shared (agent-connectors.json, handoff/, _upstream_backups/, middleware-intents.json) as the designated cross-agent communication and data hub; never treat it as an orphaned or removable plugin; any subfolders in shared/ must be named after their joining skills (e.g. stagehand-fastcrw joining stagehand and fastcrw).
-- Rule Invariant 8: Dynamic Smart Middleware Intent Lifecycle & Seeding — (a) on initial run, seed shared/middleware-intents.json based on all currently existing plugins and tools in Components Storage; (b) when adding new components with tools, register their intent keywords and tool patterns in shared/middleware-intents.json; (c) when removing components, trim and prune their intent entries from shared/middleware-intents.json so the personal layer remains trimmed and accurate.
-
-Please inspect ${storagePath || "Components Storage Path"}, clean up non-conforming or loose files, ensure all component manifests (including plugin.json and app.json) and frontmatters contain their upstream links, ensure all JSON files are valid UTF-8 without BOM, purge any decentralized update checking scripts, ensure removal rules cover all related components and trim middleware intents, resolve skill name collisions across plugins by prefixing plugin names (e.g. A-plan, B-plan), keep standalone apps in app/<app-name>/ with app.json, preserve the shared/ cross-agent folder, seed or update tool intent keywords in shared/middleware-intents.json based on existing installed components, respect one-time rearrangement stability if already arranged, and persist the rule into your agent's rules.`;
+8. Mandatory Persistent Agent Rule:
+Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule.md\`) ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path (${storagePath || "Components Storage Path"}) occurs, enforcing Rules 1–7 above (layout, collision prefixing, no duplicate standalone skills/rules/agents/MCPs/hooks, upstream links, complete removal + intent trimming, centralized Monday updates, UTF-8 No BOM, one-time stability, and \`shared/\` preservation).`;
 
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {

@@ -1,7 +1,7 @@
 {
   "path": "",
   "count": 17,
-  "updatedAt": 1794919263258,
+  "updatedAt": 1795709846301,
   "plugins": [
     {
       "id": "android-cli-plugin",
@@ -2899,12 +2899,14 @@
       "path": "D:\\Software\\AI Agent Space\\plugins\\trail-code",
       "upstream": "https://github.com/trailhq/Trail-Code",
       "hasMcp": true,
-      "hasHooks": false,
+      "hasHooks": true,
       "hasApp": false,
       "mcps": [
         "trail"
       ],
-      "hooks": [],
+      "hooks": [
+        "smart-tools"
+      ],
       "skills": [
         "trailhq-trail-code"
       ],
@@ -2914,6 +2916,18 @@
       "agents": [],
       "apps": [],
       "files": [
+        {
+          "name": "trail-hook.mjs",
+          "relPath": "hooks/trail-hook.mjs",
+          "size": 19288,
+          "mtime": 1795071996225
+        },
+        {
+          "name": "hooks.json",
+          "relPath": "hooks.json",
+          "size": 1128,
+          "mtime": 1795071930668
+        },
         {
           "name": "LICENSE",
           "relPath": "LICENSE",
@@ -2947,8 +2961,8 @@
         {
           "name": "trailhq-trail-code-auto.md",
           "relPath": "rules/trailhq-trail-code-auto.md",
-          "size": 1847,
-          "mtime": 1794660288437
+          "size": 2568,
+          "mtime": 1795071939919
         },
         {
           "name": "SKILL.md",
@@ -3362,9 +3376,9 @@
         "hasApp": false,
         "appsCount": 0,
         "skillsCount": 1,
-        "filesCount": 7,
+        "filesCount": 9,
         "hasMcp": true,
-        "hasHooks": false
+        "hasHooks": true
       },
       {
         "id": "unslop",
@@ -3447,7 +3461,14 @@
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\trail-code\\mcp_config.json"
       }
     ],
-    "hooks": [],
+    "hooks": [
+      {
+        "name": "trail-code Hooks",
+        "pluginId": "trail-code",
+        "pluginName": "trail-code",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\trail-code\\hooks.json"
+      }
+    ],
     "skills": [
       {
         "name": "compose-preview",

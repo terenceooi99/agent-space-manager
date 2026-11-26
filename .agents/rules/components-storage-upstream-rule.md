@@ -53,9 +53,10 @@ Every component stored in the Components Storage Path MUST adhere to the standar
 └── skills.json       # Discovered/registered skills index
 ```
 
-### Duplicate Naming & Skill Collision Avoidance
+### Duplicate Naming, Skill Collision Avoidance & No Duplicate Standalone Copies
 - **Skill Name Collisions Across Plugins**: To avoid skill name collision across plugins, if a skill with the same name exists in two or more different plugins (e.g. a skill called `plan` in plugin `A` and plugin `B`), name the skill in each plugin by prefixing it with the plugin name (e.g. name the skill `plan` in `A` as `A-plan`, and in `B` as `B-plan`) so each skill has a unique, distinct identifier without colliding.
 - **Other Component Collisions**: For other components or standalone components that coincidentally share the same name, append `-1`, `-2`, etc. sequentially (e.g. `<name>-1`, `<name>-2`) so every component has a unique name without colliding or overwriting.
+- **No Duplicate Standalone Copies**: NEVER leave standalone copies in root `skills/`, `rules/`, `agents/`, or IDE native configs (`~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}`, `~/.cursor/rules/`, `~/.claude/`) when the component belongs to `plugins/<plugin-name>/`. Keep relative script args (e.g. `cdp_launcher.mjs`) inside `plugins/<plugin-name>/mcp_config.json` and never copy them into top-level IDE `mcp_config.json`.
 
 ---
 
