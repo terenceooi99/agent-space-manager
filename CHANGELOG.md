@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.5] - 2026-11-27
+
+### Fixed / Changed
+- **Bundle-Mode MCP & Hook Deduplication (`adapters.mjs`, `manager.mjs`)**: Excluded MCP servers and hooks belonging to active bundled plugins (`activePluginMap`) from top-level `mcp_config.json` and `hooks.json` in `bundle` mode (Antigravity), and added `pruneDuplicateBundleMcpEntries` + `detectDuplicateStandalones` MCP checks to remove pre-existing duplicate standalone MCP entries while preserving custom user servers.
+- **Plugin-Relative MCP Path Resolution (`adapters.mjs`)**: Added `resolvePluginMcpPaths` in `collectEnabledComponents` and `writeHubCommunicationFiles` to resolve relative script/command paths (e.g. `cdp_launcher.mjs`) against `plugin.path` for `convert`-mode agents and hub catalogs.
+- **Copy Prompt V1.8 (`page/app.js`, `page/index.html`, `.agents/rules/components-storage-upstream-rule.md`)**: Condensed Copy Prompt to essential rules (`V1.8`) and added explicit invariants against duplicate standalone `mcp_config.json`/`hooks.json` entries and top-level relative plugin-internal script args.
+
+---
+
 ## [1.0.4] - 2026-11-17
 
 ### Added / Changed

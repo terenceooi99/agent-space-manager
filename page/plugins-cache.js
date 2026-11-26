@@ -1,7 +1,7 @@
 window.__PLUGINS_CACHE__ = {
   "path": "",
   "count": 17,
-  "updatedAt": 1795709846301,
+  "updatedAt": 1795709935652,
   "plugins": [
     {
       "id": "android-cli-plugin",
