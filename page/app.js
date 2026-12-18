@@ -3378,7 +3378,7 @@
     }
 
     // Standardize Storage Structure Prompt Copy Button (with version display)
-    const STORAGE_PROMPT_VERSION = "V1.8";
+    const STORAGE_PROMPT_VERSION = "V1.9";
     const btnCopyPrompt = $("btnCopyStoragePrompt");
     if (btnCopyPrompt) {
       const originalText = `Copy Prompt (${STORAGE_PROMPT_VERSION})`;
@@ -3400,9 +3400,10 @@ ${targetPathHeader}Organize Components Storage to match this layout, rules, and 
 ├── skills/                   # Standalone skills only
 └── hub-config.json, plugins.json, apps.json, skills.json
 
-2. Collision Avoidance & No Duplicate Standalone Copies:
+2. Collision Avoidance, No Duplicate Standalone Copies & No Auto-Bridging:
 - Skill Name Collisions: Prefix colliding skill names across plugins with the plugin name (e.g. A-plan, B-plan). Disambiguate other name collisions with -1, -2, etc.
-- No Duplicate Standalone Copies: NEVER leave standalone copies in root \`skills/\`, \`rules/\`, \`agents/\`, or IDE native configs (\`~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}\`, \`~/.cursor/rules/\`, \`~/.claude/\`) when a component belongs to \`plugins/<plugin-name>/\`. Remove/migrate any pre-existing standalone duplicate matching the same \`upstream\`, name, or MCP server.
+- No Duplicate Standalone Copies: NEVER leave standalone copies in root \`skills/\`, \`rules/\`, \`agents/\`, or IDE native configs (\`~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}\`, \`~/.cursor/rules/\`, \`~/.claude/\`) when a component belongs to \`plugins/<plugin-name>/\`. Only remove/migrate pre-existing standalone duplicates matching the same \`upstream\`, name, or MCP server—do NOT replace them with new IDE junctions.
+- No Auto-Bridge or Auto-Enable Without Permission: Installing or adding a plugin, app, or skill to Components Storage MUST ONLY place files inside \`<Components Storage Path>\` (\`plugins/\`, \`app/\`, \`skills/\`). NEVER automatically create directory junctions, symlinks, materialized folders, or config entries inside ANY IDE native config directory (\`~/.gemini/config/{plugins,skills,rules,apps,mcp_config.json,hooks.json}\`, \`~/.cursor/\`, \`~/.claude/\`, \`~/.codeium/windsurf/\`, \`~/.config/opencode/\`, \`~/.codex/\`, etc.) and NEVER enable it in \`plugins.json\`/\`apps.json\`/\`skills.json\` unless the user explicitly asks to enable/bridge it for that IDE. Magpie (Agent Space Manager) exclusively manages enabling/disabling and bridging components into IDEs.
 - Plugin-Scoped MCP Paths: Keep relative script args (e.g. \`cdp_launcher.mjs\`) inside \`plugins/<plugin-name>/mcp_config.json\`—never copy relative plugin-internal args into top-level IDE \`mcp_config.json\`.
 
 3. Shared Folder & App Component Folder:
@@ -3425,7 +3426,7 @@ ${targetPathHeader}Organize Components Storage to match this layout, rules, and 
 - Initial Run Seeding: If \`shared/middleware-intents.json\` is missing or incomplete, inspect \`plugins/\` (\`plugin.json\`, \`mcp_config.json\`, \`skills/\`) and generate the initial shared/middleware-intents.json mapping tool patterns and intent keywords. Update on component add; trim on removal.
 
 8. Mandatory Persistent Agent Rule:
-Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule.md\`) ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path (${storagePath || "Components Storage Path"}) occurs, enforcing Rules 1–7 above (layout, collision prefixing, no duplicate standalone skills/rules/agents/MCPs/hooks, upstream links, complete removal + intent trimming, centralized Monday updates, UTF-8 No BOM, one-time stability, and \`shared/\` preservation).`;
+Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule.md\`) ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path (${storagePath || "Components Storage Path"}) occurs, enforcing Rules 1–7 above (layout, collision prefixing, no duplicate standalone skills/rules/agents/MCPs/hooks, NO auto-bridging/junctioning or auto-enabling into IDE native configs without explicit user permission or Magpie activation, upstream links, complete removal + intent trimming, centralized Monday updates, UTF-8 No BOM, one-time stability, and \`shared/\` preservation).`;
 
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {

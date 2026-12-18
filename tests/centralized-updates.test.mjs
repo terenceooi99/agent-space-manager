@@ -248,12 +248,14 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("Mandatory Persistent Agent Rule:"), "Must include Mandatory Persistent Agent Rule section");
     assert.ok(content.includes("ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path"), "Must specify rule trigger on addendum, edit, or removal");
 
-    // 5. Must declare and display V1.8 version
-    assert.ok(content.includes('STORAGE_PROMPT_VERSION = "V1.8"'), "Must declare STORAGE_PROMPT_VERSION = 'V1.8'");
-    assert.ok(content.includes("Prompt V1.8") || content.includes("${STORAGE_PROMPT_VERSION}"), "Prompt text must include V1.8 version");
-    assert.ok(content.includes("Copy Prompt (${STORAGE_PROMPT_VERSION})"), "Button must show Copy Prompt (V1.8)");
+    // 5. Must declare and display V1.9 version
+    assert.ok(content.includes('STORAGE_PROMPT_VERSION = "V1.9"'), "Must declare STORAGE_PROMPT_VERSION = 'V1.9'");
+    assert.ok(content.includes("Prompt V1.9") || content.includes("${STORAGE_PROMPT_VERSION}"), "Prompt text must include V1.9 version");
+    assert.ok(content.includes("Copy Prompt (${STORAGE_PROMPT_VERSION})"), "Button must show Copy Prompt (V1.9)");
     assert.ok(content.includes("app.json") && content.includes("App Component Folder"), "Prompt must document app/ directory structure and app.json manifest");
     assert.ok(content.includes("No Duplicate Standalone Copies"), "Prompt must include No Duplicate Standalone Copies rule");
+    assert.ok(content.includes("No Auto-Bridge or Auto-Enable Without Permission"), "Prompt must prohibit auto-bridging or auto-enabling plugins into IDEs without explicit user permission");
+    assert.ok(content.includes("NO auto-bridging/junctioning or auto-enabling into IDE native configs without explicit user permission or Magpie activation"), "Rule 8 must enforce no auto-bridging/auto-enabling");
     assert.ok(content.includes("mcp_config.json"), "Prompt must cover avoiding duplicate standalone mcp_config.json entries");
     assert.ok(content.includes("One-Time Rearrangement Stability"), "Prompt must include One-Time Rearrangement Stability");
     assert.ok(content.includes("Shared Folder") || content.includes("shared/"), "Prompt must include universal shared folder structure");
@@ -263,10 +265,10 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("trim and remove the plugin's registered intent keywords") || content.includes("trim middleware intents"), "Prompt must enforce trimming middleware intents on removal");
     assert.ok(content.includes("A-plan") && content.includes("B-plan"), "Prompt must include skill name collision rule prefixing plugin name (e.g. A-plan, B-plan)");
 
-    // 6. Index.html must display V1.8 on button
+    // 6. Index.html must display V1.9 on button
     const htmlPath = path.resolve("page", "index.html");
     const htmlContent = fs.readFileSync(htmlPath, "utf8");
-    assert.ok(htmlContent.includes("Copy Prompt (V1.8)"), "index.html must display Copy Prompt (V1.8) on button");
+    assert.ok(htmlContent.includes("Copy Prompt (V1.9)"), "index.html must display Copy Prompt (V1.9) on button");
   });
 
   await t.test("Persistent Rule File: .agents/rules/components-storage-upstream-rule.md conforms to safety invariants", () => {
@@ -278,6 +280,7 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("trigger: always_on"), "Must declare trigger: always_on for Cortex compatibility");
     assert.ok(content.includes("description:"), "Must declare clean description");
     assert.ok(content.includes("addendum"), "Must enforce trigger on component addendum");
+    assert.ok(content.includes("No Auto-Bridge or Auto-Enable Without Permission"), "Persistent rule must prohibit auto-bridging or auto-enabling into IDEs without explicit user permission");
     assert.ok(content.includes("Monday"), "Must reference centralized weekly Monday check");
   });
 

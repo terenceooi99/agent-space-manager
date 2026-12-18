@@ -1,7 +1,7 @@
 {
   "path": "",
-  "count": 17,
-  "updatedAt": 1795709935652,
+  "count": 18,
+  "updatedAt": 1797594677483,
   "plugins": [
     {
       "id": "android-cli-plugin",
@@ -193,6 +193,47 @@
           "relPath": "skills/troubleshooting/SKILL.md",
           "size": 7268,
           "mtime": 1793160824372
+        }
+      ]
+    },
+    {
+      "id": "drawio",
+      "name": "drawio",
+      "version": "1.15.0",
+      "description": "Official draw.io MCP server (@drawio/mcp) and local draw.io Desktop integration for creating, editing, laying out, and exporting diagrams from natural language prompts.",
+      "path": "D:\\Software\\AI Agent Space\\plugins\\drawio",
+      "upstream": "https://github.com/jgraph/drawio-mcp",
+      "hasMcp": true,
+      "hasHooks": false,
+      "hasApp": false,
+      "mcps": [
+        "drawio"
+      ],
+      "hooks": [],
+      "skills": [
+        "drawio-diagram"
+      ],
+      "rules": [],
+      "agents": [],
+      "apps": [],
+      "files": [
+        {
+          "name": "mcp_config.json",
+          "relPath": "mcp_config.json",
+          "size": 132,
+          "mtime": 1797594012859
+        },
+        {
+          "name": "plugin.json",
+          "relPath": "plugin.json",
+          "size": 400,
+          "mtime": 1797594012779
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/drawio-diagram/SKILL.md",
+          "size": 3152,
+          "mtime": 1797594012945
         }
       ]
     },
@@ -3186,6 +3227,21 @@
         "hasHooks": false
       },
       {
+        "id": "drawio",
+        "name": "drawio",
+        "version": "1.15.0",
+        "path": "D:\\Software\\AI Agent Space\\plugins\\drawio",
+        "description": "Official draw.io MCP server (@drawio/mcp) and local draw.io Desktop integration for creating, editing, laying out, and exporting diagrams from natural language prompts.",
+        "componentType": "plugin",
+        "isApp": false,
+        "hasApp": false,
+        "appsCount": 0,
+        "skillsCount": 1,
+        "filesCount": 3,
+        "hasMcp": true,
+        "hasHooks": false
+      },
+      {
         "id": "fastcrw",
         "name": "fastcrw",
         "version": "1.0.0",
@@ -3413,6 +3469,12 @@
     ],
     "mcps": [
       {
+        "name": "drawio",
+        "pluginId": "drawio",
+        "pluginName": "drawio",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\drawio\\mcp_config.json"
+      },
+      {
         "name": "fastcrw",
         "pluginId": "fastcrw",
         "pluginName": "fastcrw",
@@ -3523,6 +3585,12 @@
         "pluginId": "chrome-devtools-plugin",
         "pluginName": "chrome-devtools-plugin",
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\chrome-devtools-plugin\\skills\\troubleshooting"
+      },
+      {
+        "name": "drawio-diagram",
+        "pluginId": "drawio",
+        "pluginName": "drawio",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\drawio\\skills\\drawio-diagram"
       },
       {
         "name": "crw-search",
