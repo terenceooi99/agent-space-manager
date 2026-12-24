@@ -203,6 +203,31 @@ describe("Feature 10: Smart Middleware Tool Gateway", () => {
       const inc = autoSeedMiddlewareIntents(sb.hub);
       assert.ok(inc["gamma-plugin"], "Incremental seed should add newly installed gamma-plugin");
       assert.ok(inc["beta-plugin"], "Incremental seed must preserve existing beta-plugin");
+
+      // 4. Standalone skills in skills/ are also seeded and trimmed cleanly
+      const standaloneSkillDir = path.join(sb.hub, "skills", "pdf-auditor");
+      fs.mkdirSync(standaloneSkillDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(standaloneSkillDir, "SKILL.md"),
+        `---\nname: pdf-auditor\ndescription: "Audit citations and extract bibliography tables"\ntriggers: [citation, bibtex]\n---\n\n# PDF Auditor\n`,
+        "utf8"
+      );
+      const withSkills = autoSeedMiddlewareIntents(sb.hub);
+      assert.ok(withSkills["pdf-auditor"], "autoSeed must record standalone skills from skills/");
+      assert.ok(
+        withSkills["pdf-auditor"].toolPatterns.includes("pdf-auditor"),
+        "Standalone skill entry must include skill name in toolPatterns"
+      );
+      assert.ok(
+        withSkills["pdf-auditor"].intentKeywords.includes("citation") &&
+          withSkills["pdf-auditor"].intentKeywords.includes("bibliography"),
+        "Standalone skill entry must extract intent keywords from SKILL.md frontmatter"
+      );
+
+      const trimmedSkill = trimMiddlewareIntent(sb.hub, "pdf-auditor");
+      assert.equal(trimmedSkill, true, "trimMiddlewareIntent should prune removed standalone skill");
+      const afterSkillTrim = JSON.parse(fs.readFileSync(intentsPath, "utf8"));
+      assert.equal(afterSkillTrim["pdf-auditor"], undefined, "pdf-auditor must be removed from middleware-intents.json");
     } finally {
       sb.cleanup();
     }

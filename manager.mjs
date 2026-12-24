@@ -951,11 +951,12 @@ export function buildCategoriesRegistry(plugins = [], hubRoot = "") {
     for (const s of p.skills || []) {
       if (!seenSkills.has(s)) {
         seenSkills.add(s);
+        const relSkill = p.skillPaths?.[s] || s;
         categories.skills.push({
           name: s,
           pluginId: p.id,
           pluginName: p.name,
-          sourcePath: p.isRootSkills ? path.join(p.path, s) : path.join(p.path, "skills", s),
+          sourcePath: p.isRootSkills ? path.join(p.path, relSkill) : path.join(p.path, "skills", relSkill),
         });
       }
     }
@@ -1075,6 +1076,100 @@ function listShallowAppFiles(appDir) {
     }
   } catch {}
   return results;
+}
+
+/**
+ * Discovers standalone skills inside a root skills/ directory, supporting both flat
+ * (<skills>/<skill>/SKILL.md) and nested category subfolders (<skills>/<group>/<skill>/SKILL.md).
+ * Returns flattened skill names plus a skillPaths map (name -> relative POSIX path from rootSkillsDir).
+ */
+function discoverStandaloneSkills(rootSkillsDir, pluginSkillSet = new Set(), skillEntries = []) {
+  const skills = [];
+  const skillPaths = {};
+  if (!rootSkillsDir || !fs.existsSync(rootSkillsDir)) return { skills, skillPaths };
+
+  const rawCandidates = [];
+  const visitedReal = new Set();
+
+  const walk = (dir, parentParts, depth) => {
+    if (depth > 6) return 0;
+    try {
+      const rp = fs.realpathSync(dir);
+      if (visitedReal.has(rp)) return 0;
+      visitedReal.add(rp);
+    } catch {
+      return 0;
+    }
+
+    let entries = [];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return 0;
+    }
+
+    let foundCount = 0;
+    for (const se of entries) {
+      if (se.name.startsWith(".") || se.name === "node_modules") continue;
+      const fullPath = path.join(dir, se.name);
+      let isDir = false;
+      try {
+        isDir = se.isDirectory() || (se.isSymbolicLink() && fs.statSync(fullPath).isDirectory());
+      } catch {}
+      if (!isDir) continue;
+
+      const relParts = [...parentParts, se.name];
+      const relPath = relParts.join("/");
+      const hasSkillMd = fs.existsSync(path.join(fullPath, "SKILL.md"));
+
+      if (hasSkillMd) {
+        rawCandidates.push({ baseName: se.name, relPath, fullPath, parentParts });
+        foundCount++;
+      } else {
+        const nestedFound = walk(fullPath, relParts, depth + 1);
+        if (nestedFound > 0) {
+          foundCount += nestedFound;
+        } else if (depth === 0) {
+          // Preserve backward compatibility for top-level standalone skill folders without SKILL.md
+          rawCandidates.push({ baseName: se.name, relPath, fullPath, parentParts });
+          foundCount++;
+        }
+      }
+    }
+    return foundCount;
+  };
+
+  walk(rootSkillsDir, [], 0);
+
+  const baseNameCounts = new Map();
+  for (const c of rawCandidates) {
+    baseNameCounts.set(c.baseName, (baseNameCounts.get(c.baseName) || 0) + 1);
+  }
+
+  const usedNames = new Set();
+  for (const c of rawCandidates) {
+    if (pluginSkillSet.has(c.baseName)) continue;
+    const up = extractMarkdownUpstream(path.join(c.fullPath, "SKILL.md"));
+    if (matchesPluginComponent(c.baseName, up, skillEntries)) continue;
+
+    let finalName = c.baseName;
+    if ((baseNameCounts.get(c.baseName) || 0) > 1 && c.parentParts.length > 0) {
+      finalName = `${c.parentParts.join("-")}-${c.baseName}`;
+    }
+    if (usedNames.has(finalName) || pluginSkillSet.has(finalName)) {
+      let idx = 1;
+      while (usedNames.has(`${finalName}-${idx}`) || pluginSkillSet.has(`${finalName}-${idx}`)) {
+        idx++;
+      }
+      finalName = `${finalName}-${idx}`;
+    }
+
+    usedNames.add(finalName);
+    skills.push(finalName);
+    skillPaths[finalName] = c.relPath;
+  }
+
+  return { skills, skillPaths };
 }
 
 /**
@@ -1223,16 +1318,7 @@ export function scanPlugins(hubRoot = resolveHubRoot()) {
 
   // 2. Direct standalone skills directory (e.g. user typed a path to a skills folder)
   if (!hasDirectPluginsFolder && path.basename(cleanHub).toLowerCase() === "skills") {
-    const rootSkills = [];
-    try {
-      for (const se of fs.readdirSync(cleanHub, { withFileTypes: true })) {
-        let isDir = false;
-        try {
-          isDir = se.isDirectory() || (se.isSymbolicLink() && fs.statSync(path.join(cleanHub, se.name)).isDirectory());
-        } catch {}
-        if (isDir) rootSkills.push(se.name);
-      }
-    } catch {}
+    const { skills: rootSkills, skillPaths: rootSkillPaths } = discoverStandaloneSkills(cleanHub);
     if (rootSkills.length > 0) {
       const rootSkillFiles = listFilesRecursiveRel(cleanHub, cleanHub);
       return [
@@ -1248,6 +1334,7 @@ export function scanPlugins(hubRoot = resolveHubRoot()) {
           mcps: [],
           hooks: [],
           skills: rootSkills,
+          skillPaths: rootSkillPaths,
           rules: [],
           agents: [],
           files: rootSkillFiles,
@@ -1422,6 +1509,7 @@ export function scanPlugins(hubRoot = resolveHubRoot()) {
   }
 
   // Also discover standalone root skills/ if present (e.g. <hubRoot>/skills),
+  // supporting both flat (<skills>/<skill>/SKILL.md) and nested category subfolders (<skills>/<group>/<skill>/SKILL.md),
   // excluding duplicates that already belong to a discovered plugin in <hubRoot>/plugins/*.
   if (pluginsDir !== cleanHub || !isDirectHub) {
     const rootSkillsDir = path.join(cleanHub, "skills");
@@ -1429,19 +1517,11 @@ export function scanPlugins(hubRoot = resolveHubRoot()) {
       try {
         const pluginSkillSet = new Set(plugins.flatMap((p) => p.skills || []));
         const { skillEntries } = collectPluginComponentIndex(plugins);
-        const rootSkills = [];
-        for (const se of fs.readdirSync(rootSkillsDir, { withFileTypes: true })) {
-          if (pluginSkillSet.has(se.name)) continue;
-          const skillDirPath = path.join(rootSkillsDir, se.name);
-          let isDir = false;
-          try {
-            isDir = se.isDirectory() || (se.isSymbolicLink() && fs.statSync(skillDirPath).isDirectory());
-          } catch {}
-          if (!isDir) continue;
-          const up = extractMarkdownUpstream(path.join(skillDirPath, "SKILL.md"));
-          if (matchesPluginComponent(se.name, up, skillEntries)) continue;
-          rootSkills.push(se.name);
-        }
+        const { skills: rootSkills, skillPaths: rootSkillPaths } = discoverStandaloneSkills(
+          rootSkillsDir,
+          pluginSkillSet,
+          skillEntries
+        );
         if (rootSkills.length > 0) {
           const rootSkillFiles = listFilesRecursiveRel(rootSkillsDir, rootSkillsDir);
           plugins.push({
@@ -1456,6 +1536,7 @@ export function scanPlugins(hubRoot = resolveHubRoot()) {
             mcps: [],
             hooks: [],
             skills: rootSkills,
+            skillPaths: rootSkillPaths,
             rules: [],
             agents: [],
             files: rootSkillFiles,

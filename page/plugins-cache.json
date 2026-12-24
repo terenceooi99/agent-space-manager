@@ -1,7 +1,7 @@
 {
   "path": "",
-  "count": 12,
-  "updatedAt": 1798130175487,
+  "count": 13,
+  "updatedAt": 1798137820375,
   "plugins": [
     {
       "id": "claude-obsidian",
@@ -2538,6 +2538,36 @@
       "linkedGroups": []
     },
     {
+      "id": "workspace-skills",
+      "name": "Workspace Skills (Root Hub)",
+      "version": "1.0.0",
+      "description": "Standalone skills collection (1 skills) located in root skills/ folder",
+      "path": "D:\\Software\\AI Agent Space\\skills",
+      "isRootSkills": true,
+      "hasMcp": false,
+      "hasHooks": false,
+      "mcps": [],
+      "hooks": [],
+      "skills": [
+        "scientific-figure-diagram-audit"
+      ],
+      "skillPaths": {
+        "scientific-figure-diagram-audit": "scientific-figure-diagram-audit"
+      },
+      "rules": [],
+      "agents": [],
+      "files": [
+        {
+          "name": "SKILL.md",
+          "relPath": "scientific-figure-diagram-audit/SKILL.md",
+          "size": 3134,
+          "mtime": 1798137255539
+        }
+      ],
+      "linkedComponents": [],
+      "linkedGroups": []
+    },
+    {
       "id": "ms-playwright",
       "name": "ms-playwright",
       "version": "1.66.1",
@@ -2794,6 +2824,21 @@
         "appsCount": 0,
         "skillsCount": 1,
         "filesCount": 18,
+        "hasMcp": false,
+        "hasHooks": false
+      },
+      {
+        "id": "workspace-skills",
+        "name": "Workspace Skills (Root Hub)",
+        "version": "1.0.0",
+        "path": "D:\\Software\\AI Agent Space\\skills",
+        "description": "Standalone skills collection (1 skills) located in root skills/ folder",
+        "componentType": "plugin",
+        "isApp": false,
+        "hasApp": false,
+        "appsCount": 0,
+        "skillsCount": 1,
+        "filesCount": 1,
         "hasMcp": false,
         "hasHooks": false
       },
@@ -3129,6 +3174,12 @@
         "pluginId": "unslop",
         "pluginName": "unslop",
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\unslop\\skills\\unslop"
+      },
+      {
+        "name": "scientific-figure-diagram-audit",
+        "pluginId": "workspace-skills",
+        "pluginName": "Workspace Skills (Root Hub)",
+        "sourcePath": "D:\\Software\\AI Agent Space\\skills\\scientific-figure-diagram-audit"
       }
     ],
     "agents": [
@@ -3193,7 +3244,7 @@
       "sourceFile": "D:\\Software\\AI Agent Space\\shared\\_linked_components\\browsernotdefault.json"
     }
   ],
-  "storageHash": "0457a05787ae247cc40f39444d8d76c05e897e9889c70a2658448f089932bd48",
+  "storageHash": "2a884081779d8d2e9bf7d6188a99a09c40b08fc38a971000987d3cbb40602a47",
   "storageModified": false,
   "storageDiffSummary": "Components Storage Path is up to date (no changes detected)"
 }

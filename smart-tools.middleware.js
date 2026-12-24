@@ -165,6 +165,23 @@ export function compileCustomIntentRules(raw) {
   return rules;
 }
 
+function parseSimpleFrontmatter(mdContent) {
+  const match = stripBom(mdContent).match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return {};
+  const fm = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = line.match(/^\s*([a-zA-Z0-9_-]+)\s*:\s*(.+?)\s*$/);
+    if (!kv) continue;
+    const key = kv[1].toLowerCase();
+    let val = kv[2].trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    fm[key] = val;
+  }
+  return fm;
+}
+
 export function autoSeedMiddlewareIntents(hubRoot) {
   if (!hubRoot || !fs.existsSync(hubRoot)) return {};
   const sharedDir = path.join(hubRoot, "shared");
@@ -182,71 +199,126 @@ export function autoSeedMiddlewareIntents(hubRoot) {
   }
 
   const pluginsDir = path.join(hubRoot, "plugins");
-  if (!fs.existsSync(pluginsDir)) return existing;
+  const standaloneSkillsDir = path.join(hubRoot, "skills");
+  const hasPlugins = fs.existsSync(pluginsDir);
+  const hasSkills = fs.existsSync(standaloneSkillsDir);
+  if (!hasPlugins && !hasSkills) return existing;
 
   const intents = { ...existing };
   const existingKeysLower = new Set(Object.keys(intents).map((k) => k.toLowerCase()));
   let addedAny = false;
   try {
-    const entries = fs.readdirSync(pluginsDir);
-    for (const ent of entries) {
-      const entLower = ent.toLowerCase();
-      if (existingKeysLower.has(entLower)) continue;
-      const pluginDir = path.join(pluginsDir, ent);
-      try {
-        const st = fs.statSync(pluginDir);
-        if (!st.isDirectory()) continue;
-      } catch {
-        continue;
-      }
-
-      const pluginJsonPath = path.join(pluginDir, "plugin.json");
-      const mcpJsonPath = path.join(pluginDir, "mcp_config.json");
-      const toolPatterns = [entLower];
-      const intentKeywords = new Set([entLower]);
-
-      if (fs.existsSync(pluginJsonPath)) {
+    if (hasPlugins) {
+      const entries = fs.readdirSync(pluginsDir);
+      for (const ent of entries) {
+        const entLower = ent.toLowerCase();
+        if (existingKeysLower.has(entLower)) continue;
+        const pluginDir = path.join(pluginsDir, ent);
         try {
-          const pj = JSON.parse(stripBom(fs.readFileSync(pluginJsonPath, "utf8")));
-          if (pj.name) {
-            pj.name.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
-          }
-          if (pj.description) {
-            pj.description.split(/[^a-z0-9]+/i).filter((t) => t.length > 3).slice(0, 10).forEach((t) => intentKeywords.add(t.toLowerCase()));
-          }
-          if (pj.middleware?.intents) {
-            pj.middleware.intents.forEach((i) => intentKeywords.add(String(i).toLowerCase()));
-          }
-        } catch {}
-      }
+          const st = fs.statSync(pluginDir);
+          if (!st.isDirectory()) continue;
+        } catch {
+          continue;
+        }
 
-      if (fs.existsSync(mcpJsonPath)) {
+        const pluginJsonPath = path.join(pluginDir, "plugin.json");
+        const mcpJsonPath = path.join(pluginDir, "mcp_config.json");
+        const toolPatterns = [entLower];
+        const intentKeywords = new Set([entLower]);
+
+        if (fs.existsSync(pluginJsonPath)) {
+          try {
+            const pj = JSON.parse(stripBom(fs.readFileSync(pluginJsonPath, "utf8")));
+            if (pj.name) {
+              pj.name.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+            if (pj.description) {
+              pj.description.split(/[^a-z0-9]+/i).filter((t) => t.length > 3).slice(0, 10).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+            if (pj.middleware?.intents) {
+              pj.middleware.intents.forEach((i) => intentKeywords.add(String(i).toLowerCase()));
+            }
+          } catch {}
+        }
+
+        if (fs.existsSync(mcpJsonPath)) {
+          try {
+            const mcp = JSON.parse(stripBom(fs.readFileSync(mcpJsonPath, "utf8")));
+            const servers = mcp.mcpServers || mcp.servers || {};
+            for (const sName of Object.keys(servers)) {
+              toolPatterns.push(sName.toLowerCase());
+              sName.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+          } catch {}
+        }
+
+        const skillsDir = path.join(pluginDir, "skills");
+        if (fs.existsSync(skillsDir)) {
+          try {
+            for (const sEnt of fs.readdirSync(skillsDir)) {
+              toolPatterns.push(sEnt.toLowerCase());
+              sEnt.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+          } catch {}
+        }
+
+        intents[entLower] = {
+          toolPatterns: Array.from(new Set(toolPatterns)),
+          intentKeywords: Array.from(intentKeywords),
+        };
+        existingKeysLower.add(entLower);
+        addedAny = true;
+      }
+    }
+
+    if (hasSkills) {
+      const skillEntries = fs.readdirSync(standaloneSkillsDir);
+      for (const ent of skillEntries) {
+        const entLower = ent.toLowerCase();
+        if (existingKeysLower.has(entLower)) continue;
+        const skillDir = path.join(standaloneSkillsDir, ent);
         try {
-          const mcp = JSON.parse(stripBom(fs.readFileSync(mcpJsonPath, "utf8")));
-          const servers = mcp.mcpServers || mcp.servers || {};
-          for (const sName of Object.keys(servers)) {
-            toolPatterns.push(sName.toLowerCase());
-            sName.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
-          }
-        } catch {}
-      }
+          const st = fs.statSync(skillDir);
+          if (!st.isDirectory()) continue;
+        } catch {
+          continue;
+        }
 
-      const skillsDir = path.join(pluginDir, "skills");
-      if (fs.existsSync(skillsDir)) {
-        try {
-          for (const sEnt of fs.readdirSync(skillsDir)) {
-            toolPatterns.push(sEnt.toLowerCase());
-            sEnt.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
-          }
-        } catch {}
-      }
+        const toolPatterns = [entLower];
+        const intentKeywords = new Set([entLower]);
+        ent.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
 
-      intents[entLower] = {
-        toolPatterns: Array.from(new Set(toolPatterns)),
-        intentKeywords: Array.from(intentKeywords),
-      };
-      existingKeysLower.add(entLower);
-      addedAny = true;
+        const skillMdPath = fs.existsSync(path.join(skillDir, "SKILL.md"))
+          ? path.join(skillDir, "SKILL.md")
+          : path.join(skillDir, "skill.md");
+        if (fs.existsSync(skillMdPath)) {
+          try {
+            const fm = parseSimpleFrontmatter(fs.readFileSync(skillMdPath, "utf8"));
+            if (fm.name) {
+              const nameLower = fm.name.toLowerCase();
+              toolPatterns.push(nameLower);
+              fm.name.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+            if (fm.description) {
+              fm.description.split(/[^a-z0-9]+/i).filter((t) => t.length > 3).slice(0, 10).forEach((t) => intentKeywords.add(t.toLowerCase()));
+            }
+            const extraRaw = fm.triggers || fm.keywords || fm.intents;
+            if (extraRaw) {
+              extraRaw.replace(/^\[|\]$/g, "").split(/[,;]+/).forEach((tok) => {
+                const cleaned = tok.replace(/^["'\s]+|["'\s]+$/g, "").toLowerCase();
+                if (cleaned.length > 1) intentKeywords.add(cleaned);
+              });
+            }
+          } catch {}
+        }
+
+        intents[entLower] = {
+          toolPatterns: Array.from(new Set(toolPatterns)),
+          intentKeywords: Array.from(intentKeywords),
+        };
+        existingKeysLower.add(entLower);
+        addedAny = true;
+      }
     }
 
     if (addedAny || (!hadExisting && Object.keys(intents).length > 0)) {
@@ -320,7 +392,10 @@ export function getCachedUserIntents(hubConfig) {
   lastIntentsFile = intentsPath;
 
   if (!intentsPath || !fs.existsSync(intentsPath)) {
-    if (hubRoot && fs.existsSync(path.join(hubRoot, "plugins"))) {
+    if (
+      hubRoot &&
+      (fs.existsSync(path.join(hubRoot, "plugins")) || fs.existsSync(path.join(hubRoot, "skills")))
+    ) {
       const seeded = autoSeedMiddlewareIntents(hubRoot);
       if (Object.keys(seeded).length > 0) {
         cachedUserIntents = compileCustomIntentRules(seeded);

@@ -1,16 +1,16 @@
 {
   "success": true,
-  "nonce": "1798125007670-8i25o9",
+  "nonce": "1798137574253-bwhryo",
   "targetId": "antigravity",
   "targetName": "Antigravity (Google)",
   "bridge": {
     "version": "1.0.0",
     "bridgeProtocol": "magpie-asm-v1",
-    "updatedAt": "2026-12-24T15:10:09.019Z",
+    "updatedAt": "2026-12-24T18:39:35.574Z",
     "hubRoot": "D:\\Software\\AI Agent Space",
     "componentCounts": {
-      "plugins": 12,
-      "skills": 46,
+      "plugins": 13,
+      "skills": 47,
       "mcpServers": 5,
       "rules": 1,
       "agents": 3,
@@ -259,5 +259,5 @@
     ]
   },
   "error": null,
-  "timestamp": 1798125009031
+  "timestamp": 1798137575583
 }

@@ -174,4 +174,62 @@ describe("Feature 1: Hub Component Discovery & Categories Registry", () => {
       sb.cleanup();
     }
   });
+
+  test("scanPlugins discovers nested subfolder standalone skills, disambiguates collisions, and bridges them flat to agents", async () => {
+    const sb = makeSandbox();
+    try {
+      // Nested category folder with a unique skill + internal scripts/ folder (must not be treated as a separate skill)
+      const nestedSkillDir = path.join(sb.hub, "skills", "frontend", "react-perf");
+      fs.mkdirSync(path.join(nestedSkillDir, "scripts"), { recursive: true });
+      fs.writeFileSync(path.join(nestedSkillDir, "SKILL.md"), "---\nname: react-perf\n---\n# React Perf\n", "utf8");
+      fs.writeFileSync(path.join(nestedSkillDir, "scripts", "check.mjs"), "console.log('ok');\n", "utf8");
+
+      // Two different category folders with the same skill folder name -> auto-prefixed
+      const colA = path.join(sb.hub, "skills", "team-a", "deploy-check");
+      const colB = path.join(sb.hub, "skills", "team-b", "deploy-check");
+      fs.mkdirSync(colA, { recursive: true });
+      fs.mkdirSync(colB, { recursive: true });
+      fs.writeFileSync(path.join(colA, "SKILL.md"), "---\nname: deploy-check\n---\n# Team A\n", "utf8");
+      fs.writeFileSync(path.join(colB, "SKILL.md"), "---\nname: deploy-check\n---\n# Team B\n", "utf8");
+
+      const m = await import("../manager.mjs");
+      const adapters = await import("../adapters.mjs");
+
+      const plugins = m.scanPlugins(sb.hub);
+      const ws = plugins.find((p) => p.id === "workspace-skills");
+      assert.ok(ws, "workspace-skills must be discovered");
+      assert.equal(ws.skills.includes("react-perf"), true);
+      assert.equal(ws.skills.includes("frontend"), false, "category folder must not be listed as a skill");
+      assert.equal(ws.skills.includes("scripts"), false, "internal skill subfolder must not be listed as a skill");
+      assert.equal(ws.skills.includes("team-a-deploy-check"), true);
+      assert.equal(ws.skills.includes("team-b-deploy-check"), true);
+      assert.equal(ws.skillPaths["react-perf"], "frontend/react-perf");
+      assert.equal(ws.skillPaths["team-a-deploy-check"], "team-a/deploy-check");
+      assert.equal(ws.skillPaths["team-b-deploy-check"], "team-b/deploy-check");
+
+      // Direct skills/ hub path also discovers nested skills
+      const directScan = m.scanPlugins(path.join(sb.hub, "skills"));
+      assert.equal(directScan[0].skills.includes("react-perf"), true);
+      assert.equal(directScan[0].skillPaths["react-perf"], "frontend/react-perf");
+
+      // buildCategoriesRegistry resolves nested sourcePath accurately
+      const cats = m.buildCategoriesRegistry(plugins, sb.hub);
+      const reactCat = cats.skills.find((s) => s.name === "react-perf");
+      assert.equal(path.resolve(reactCat.sourcePath), path.resolve(nestedSkillDir));
+
+      // collectEnabledComponents & flat bridging into an agent's skills/ dir
+      const enabled = adapters.collectEnabledComponents(plugins, { "workspace-skills": true });
+      const reactComp = enabled.skills.find((s) => s.name === "react-perf");
+      assert.ok(reactComp);
+      assert.equal(path.resolve(reactComp.sourceDir), path.resolve(nestedSkillDir));
+
+      const agentSkillsDir = path.join(sb.root, "agent-skills");
+      adapters.syncFlattenedSkills(enabled.skills, agentSkillsDir, [], null, null, plugins, "test-agent");
+      assert.equal(fs.existsSync(path.join(agentSkillsDir, "react-perf", "SKILL.md")), true);
+      assert.equal(fs.existsSync(path.join(agentSkillsDir, "team-a-deploy-check", "SKILL.md")), true);
+      assert.equal(fs.existsSync(path.join(agentSkillsDir, "team-b-deploy-check", "SKILL.md")), true);
+    } finally {
+      sb.cleanup();
+    }
+  });
 });

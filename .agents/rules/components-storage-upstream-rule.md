@@ -15,6 +15,7 @@ This rule applies **ALWAYS** and is specifically enforced whenever:
 - Editing, modifying, or refactoring an existing component in Components Storage Path.
 - Removing, deleting, or uninstalling a plugin or component from Components Storage Path.
 - Migrating or organizing files in Components Storage Path.
+- Running a **health check** on Components Storage Path when requested by the user.
 
 ---
 
@@ -135,9 +136,9 @@ When the user requests removing, deleting, or uninstalling a plugin:
 ---
 
 ## 8. Dynamic Smart Middleware Intent Lifecycle (`shared/middleware-intents.json`)
-- **Initial Run Seeding**: On the initial run of the prompt (or whenever `<Components Storage Path>/shared/middleware-intents.json` is missing or does not yet include all currently installed components), inspect all existing plugins in `plugins/` (and their `plugin.json`, `mcp_config.json`, and skill definitions), identify their tool names and capabilities, and generate the initial `shared/middleware-intents.json` personal layer mapping each existing tool to relevant intent keywords and tool patterns.
-- **Intent Registration Invariant**: Whenever adding, creating, or modifying a component providing MCP tools or capabilities, register or update its intent keywords and tool patterns in `<Components Storage Path>/shared/middleware-intents.json`.
-- **Uninstallation Trimming**: Whenever removing or uninstalling any plugin/component, trim and delete its corresponding intent entries from `shared/middleware-intents.json` so no dead or stale tool mappings remain.
+- **Initial Run Seeding**: On the initial run of the prompt (or whenever `<Components Storage Path>/shared/middleware-intents.json` is missing or does not yet include all currently installed components), inspect all existing plugins in `plugins/` (their `plugin.json`, `mcp_config.json`, and skill definitions) **and** all standalone skills in `skills/` (`skills/<skill-name>/SKILL.md`), identify their tool names and capabilities, and generate the initial `shared/middleware-intents.json` personal layer mapping each existing plugin and standalone skill to relevant intent keywords and tool patterns.
+- **Intent Registration Invariant**: Whenever adding, creating, or modifying a plugin or standalone skill in `plugins/` or `skills/`, register or update its intent keywords and tool patterns in `<Components Storage Path>/shared/middleware-intents.json`.
+- **Uninstallation Trimming**: Whenever removing or uninstalling any plugin, app, or standalone skill, trim and delete its corresponding intent entries from `shared/middleware-intents.json` so no dead or stale tool mappings remain.
 - **Format**:
   ```json
   {
@@ -148,4 +149,17 @@ When the user requests removing, deleting, or uninstalling a plugin:
   }
   ```
 - **Rationale**: Keeps the Smart Middleware dynamically optimized and personalized for the user's workflow without modifying the core engine code in `smart-tools.middleware.js`, allowing the core middleware to cleanly receive upstream updates from origin without wiping user settings.
+
+---
+
+## 9. Health Check (On User Request)
+When the user asks for a **health check** using this skill/rule:
+1. **Rescan Components Storage & IDE Configs**: Rescan `<Components Storage Path>/` (`plugins/`, `app/`, `skills/`, `shared/`) and connected IDE config directories.
+2. **Detect & Clean Leftovers**: Identify and delete any leftovers needing cleanup:
+   - Duplicate standalone copies of plugin-owned skills/rules/agents in root `skills/` or IDE configs.
+   - Dangling junctions/symlinks and empty ghost directories.
+   - Prohibited local updaters (`update_checker.mjs`, `update_check_state.json`).
+   - Stale component IDs in `shared/_linked_components/` (prune removed IDs; delete group files with fewer than 2 remaining components).
+   - Unreferenced or orphaned component artifacts.
+3. **Audit & Amend Smart Middleware Intents**: Compare `<Components Storage Path>/shared/middleware-intents.json` against the rescanned `plugins/` and `skills/` (standalone skills) directories — add missing entries, update changed components, and trim stale entries for removed plugins or standalone skills.
 

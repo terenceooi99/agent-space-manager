@@ -238,9 +238,10 @@ export function collectEnabledComponents(allPlugins = [], enabledMap = {}) {
 
     // 1. Skills
     for (const sName of plugin.skills || []) {
+      const relSkill = plugin.skillPaths?.[sName] || sName;
       const skillDir = plugin.isRootSkills
-        ? path.join(plugin.path, sName)
-        : path.join(plugin.path, "skills", sName);
+        ? path.join(plugin.path, relSkill)
+        : path.join(plugin.path, "skills", relSkill);
       if (!fs.existsSync(skillDir)) continue;
       if (seenSkills.has(sName)) {
         conflicts.push({ type: "skill", name: sName, pluginId: plugin.id, reason: "duplicate skill name" });
@@ -1480,7 +1481,8 @@ export function writeHubCommunicationFiles(hubRoot, hubConfig, allPlugins = [], 
     for (const s of p.skills || []) {
       if (!seenSkills.has(s)) {
         seenSkills.add(s);
-        allSkills.push({ name: s, pluginId: p.id, path: path.join(p.path, p.isRootSkills ? "" : "skills", s) });
+        const relSkill = p.skillPaths?.[s] || s;
+        allSkills.push({ name: s, pluginId: p.id, path: path.join(p.path, p.isRootSkills ? "" : "skills", relSkill) });
       }
     }
     const mcpFile = path.join(p.path, "mcp_config.json");

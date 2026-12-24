@@ -54,9 +54,12 @@
     // 1. Skills (matching Discovered Components Registry)
     if (Array.isArray(plugin.skills)) {
       for (const skillName of plugin.skills) {
+        const relSkillDir = (plugin.skillPaths && plugin.skillPaths[skillName]) ? plugin.skillPaths[skillName] : skillName;
+        const relSkillLower = relSkillDir.toLowerCase();
         const match = files.find((f) => {
-          const r = (f.relPath || f.name || "").toLowerCase();
-          return r === `skills/${skillName.toLowerCase()}/skill.md` ||
+          const r = (f.relPath || f.name || "").replace(/\\/g, "/").toLowerCase();
+          return r === `${relSkillLower}/skill.md` ||
+            r === `skills/${relSkillLower}/skill.md` ||
             r.includes(`skills/${skillName.toLowerCase()}/`) ||
             r.endsWith(`/${skillName.toLowerCase()}/skill.md`);
         });
@@ -65,8 +68,8 @@
           badge: "🎯 Skill",
           type: "skill",
           name: skillName,
-          sub: "Agent Skill Instruction",
-          relPath: match ? (match.relPath || match.name) : (plugin.isRootSkills ? `${skillName}/SKILL.md` : `skills/${skillName}/SKILL.md`),
+          sub: relSkillDir !== skillName ? `Agent Skill (${relSkillDir})` : "Agent Skill Instruction",
+          relPath: match ? (match.relPath || match.name) : (plugin.isRootSkills ? `${relSkillDir}/SKILL.md` : `skills/${relSkillDir}/SKILL.md`),
           sizeStr: match ? formatSize(match.size) : "",
         });
       }

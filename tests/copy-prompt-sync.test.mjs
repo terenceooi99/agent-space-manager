@@ -58,9 +58,14 @@ const FEATURE_CONTRACTS = [
     requiredInPrompt: ["_linked_components", "bidirectional", "auto-enables"],
   },
   {
-    name: "Dynamic Smart Middleware intents (shared/middleware-intents.json)",
+    name: "Dynamic Smart Middleware intents (shared/middleware-intents.json for plugins/ & standalone skills/)",
+    detectInCode: (code) => code.middleware.includes("middleware-intents.json") && code.middleware.includes("standaloneSkillsDir"),
+    requiredInPrompt: ["middleware-intents.json", "Initial Run Seeding", "standalone skills", "trim"],
+  },
+  {
+    name: "Health Check (rescan, leftover cleanup & Smart Middleware Intents audit)",
     detectInCode: (code) => code.middleware.includes("middleware-intents.json"),
-    requiredInPrompt: ["middleware-intents.json", "Initial Run Seeding", "trim"],
+    requiredInPrompt: ["Health Check", "Rescan", "leftovers", "shared/middleware-intents.json"],
   },
   {
     name: "Collision avoidance (plugin-prefixed skills & -1/-2)",
@@ -206,5 +211,7 @@ function readManagerAndLibs() {
     assert.ok(rule.includes("automation task") && rule.includes("manual"), "Must specify cross-agent native automation task with manual trigger");
     assert.ok(rule.includes("first-time setup only") && rule.includes("skip asking"), "Must only ask once on first-time automation setup");
     assert.ok(rule.includes("proceed") && rule.includes("user-modified"), "Must enforce plan-before-amend and user-modified tagging");
+    assert.ok(rule.includes("Health Check") && rule.includes("leftovers"), "Must document Health Check leftover cleanup");
+    assert.ok(rule.includes("standalone skills") && rule.includes("skills/<skill-name>/SKILL.md"), "Must document Smart Middleware intents for standalone skills");
   });
 });

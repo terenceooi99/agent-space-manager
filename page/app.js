@@ -702,11 +702,12 @@
       for (const s of (p.skills || [])) {
         if (!seenSkills.has(s)) {
           seenSkills.add(s);
+          const relS = (p.skillPaths && p.skillPaths[s]) ? p.skillPaths[s].replace(/\//g, "\\") : s;
           categories.skills.push({
             name: s,
             pluginId: p.id,
             pluginName: p.name,
-            sourcePath: p.isRootSkills ? `${p.path}\\${s}` : `${p.path}\\skills\\${s}`,
+            sourcePath: p.isRootSkills ? `${p.path}\\${relS}` : `${p.path}\\skills\\${relS}`,
           });
         }
       }
@@ -2451,7 +2452,7 @@
     }
 
     // Standardize Storage Structure Prompt Copy Button (with version display)
-    const STORAGE_PROMPT_VERSION = "V1.11";
+    const STORAGE_PROMPT_VERSION = "V1.12";
     const btnCopyPrompt = $("btnCopyStoragePrompt");
     if (btnCopyPrompt) {
       const originalText = `Copy Prompt (${STORAGE_PROMPT_VERSION})`;
@@ -2468,37 +2469,36 @@ ${targetPathHeader}Enforce this Components Storage layout, rules, and cleanup in
 1. Layout (<Components Storage Path>/):
 - plugins/<name>/: plugin.json ("upstream"), opt mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
 - app/<name>/: app.json ("id","name","version","description","upstream", opt "env"/"executable") + runtimes (ms-playwright; never in shared/)
-- shared/: agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, _linked_components/ (*.json|*.md), joint skill dirs (named after joining skills, e.g. stagehand-fastcrw) — preserve always
+- shared/: agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, _linked_components/ (*.json|*.md), joint skill dirs (e.g. stagehand-fastcrw) — preserve always
 - skills/: standalone skills only; catalogs: hub-config.json, plugins.json, apps.json, skills.json
 
 2. Collisions, Duplicates & No Auto-Bridging:
 - Collisions: Prefix colliding plugin skills (A-plan, B-plan); suffix other duplicates -1, -2.
-- No Duplicate Standalone Copies: No plugin-owned copies in root skills/, rules/, agents/, or IDE configs (~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}, ~/.cursor/rules/, ~/.claude/); remove old duplicates without adding junctions.
-- No Auto-Bridge or Auto-Enable Without Permission: Only write under <Components Storage Path> (plugins/, app/, skills/). Never auto-create IDE links/configs or auto-enable in catalogs without explicit permission; Magpie manages activation.
+- No Duplicate Standalone Copies: Keep plugin-owned items out of root skills/, rules/, agents/, and IDE configs (~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}, ~/.cursor/rules/, ~/.claude/); remove old duplicates without adding junctions.
+- No Auto-Bridge or Auto-Enable Without Permission: Write only under <Components Storage Path> (plugins/, app/, skills/). Never auto-create IDE links/configs or auto-enable in catalogs; Magpie manages activation.
 - Plugin-Scoped MCP Paths: Keep relative script args (cdp_launcher.mjs) in plugins/<name>/mcp_config.json, never top-level IDE mcp_config.json.
 
 3. Linked Components (shared/_linked_components/*.json|*.md):
-- For multi-component workflows (/browsernotdefault -> stagehand, fastcrw, lightpanda, ms-playwright), add a group (id, skills, components, bidirectional: true) so toggling one in Magpie auto-enables/disables linked components.
+- Multi-component workflows (/browsernotdefault -> stagehand, fastcrw, lightpanda, ms-playwright): add a group (id, skills, components, bidirectional: true) so toggling one in Magpie auto-enables/disables linked components.
 
 4. Mandatory Upstream Links:
 - plugin.json & app.json: "upstream": "https://github.com/<owner>/<repo>".
 - SKILL.md, rules/*.md, agents/*.md: upstream: "https://github.com/<owner>/<repo>" in YAML frontmatter.
 
 5. Complete Removal & Cleanup:
-- Remove ALL related artifacts: plugins/ or app/ dir, bridged junctions, MCP/hook entries, trim intents in shared/middleware-intents.json, and prune IDs in shared/_linked_components/.
+- Remove ALL artifacts: plugins/, app/, or skills/ dir, bridged junctions, MCP/hook entries, trim intents in shared/middleware-intents.json, prune IDs in shared/_linked_components/.
 
 6. Automated Upstream Updates, User Mods, Encoding & Stability:
-- Automated Upstream Updates: Remove/prohibit local updaters (update_checker.mjs, update_check_state.json). On first-time setup only (if no upstream automation exists), ask user ONE TIME ONLY for frequency (every 2 days, every 3 days, or 1 day per week) and create ONE native scheduled automation task with manual click/on-demand run (e.g. Antigravity automation sidecar, or host agent's native scheduler/workflow trigger) to update all components from upstream; skip asking once already set up.
-- Preserve User Mods: Never delete user self-improved/modified items on updates—amend them to fit upstream. Show an amendment plan first and wait for "proceed".
-- Tag User Mods: Leave a tag (e.g. <!-- user-modified: ... -->) in the skill .md or component file whenever modifying from upstream.
-- Strict UTF-8 without BOM (no PowerShell 5.1 defaults).
-- One-Time Rearrangement Stability: Never reorganize existing folders unless requested.
+- Automated Upstream Updates: Prohibit/remove local updaters (update_checker.mjs, update_check_state.json). On first-time setup only, ask ONE TIME ONLY for frequency (every 2 days, every 3 days, or 1 day per week) and create ONE native scheduled automation task with manual run to update from upstream; skip asking once already set up.
+- Preserve User Mods: Never delete user self-improved/modified items—amend to fit upstream after showing a plan and waiting for "proceed". Tag mods (<!-- user-modified: ... -->) in the component file.
+- Strict UTF-8 without BOM. One-Time Rearrangement Stability: never reorganize existing folders unless requested.
 
-7. Smart Middleware Intents (shared/middleware-intents.json):
-- Initial Run Seeding: If missing/incomplete, scan plugins/ and seed shared/middleware-intents.json (tool patterns + intent keywords). Update on add; trim on removal.
+7. Smart Middleware Intents & Health Check:
+- Initial Run Seeding: Scan plugins/ and skills/ (standalone skills) to seed shared/middleware-intents.json (tool patterns + intent keywords); update on add, trim on removal.
+- Health Check (when asked with this skill): Rescan <Components Storage Path>/ & IDE configs to delete leftovers (duplicate standalone copies, dangling junctions, ghost dirs, local updaters, stale _linked_components/ IDs) and amend shared/middleware-intents.json for plugins/ & skills/.
 
 8. Mandatory Persistent Agent Rule:
-- Install .agents/rules/components-storage-upstream-rule.md ALWAYS TRIGGERED on addendum, edit, or removal in ${storagePath || "Components Storage Path"}, enforcing Rules 1–7.`;
+- Install .agents/rules/components-storage-upstream-rule.md ALWAYS TRIGGERED on addendum, edit, removal, or health check in ${storagePath || "Components Storage Path"}, enforcing Rules 1–7.`;
 
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {
