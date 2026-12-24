@@ -226,7 +226,7 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(res.centralUpdates.summary.includes("Weekly upstream check completed"));
   });
 
-  await t.test("Copy Prompt Text: includes centralized Monday check, upstream links, cleanup, and synced version display", () => {
+  await t.test("Copy Prompt Text: includes automated upstream updates, one-time frequency options, user-mod plan-before-amend, cleanup, and synced version display", () => {
     const appJsPath = path.resolve("page", "app.js");
     const content = fs.readFileSync(appJsPath, "utf8");
     const verMatch = content.match(/STORAGE_PROMPT_VERSION\s*=\s*"(V\d+\.\d+)"/);
@@ -237,8 +237,9 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes('"upstream": "https://github.com/<owner>/<repo>"'), "Must specify upstream format in plugin.json");
     assert.ok(content.includes('upstream: "https://github.com/<owner>/<repo>"'), "Must specify upstream in YAML frontmatter");
     assert.ok(content.includes("Complete Removal & Cleanup:"), "Must include Complete Removal & Cleanup section");
-    assert.ok(content.includes("Centralized Weekly Update Checking"), "Must include Centralized Weekly Update Checking section");
-    assert.ok(content.includes("Monday"), "Must specify Monday startup check frequency");
+    assert.ok(content.includes("Automated Upstream Updates"), "Must include Automated Upstream Updates section");
+    assert.ok(content.includes("every 2 days") && content.includes("every 3 days") && content.includes("1 day per week"), "Must offer one-time update frequency options");
+    assert.ok(content.includes("proceed") && content.includes("user-modified"), "Must enforce plan-before-amend and user-modified tagging");
     assert.ok(content.includes("update_checker.mjs") && content.includes("update_check_state.json"), "Must prohibit local updaters");
     assert.ok(content.includes("Mandatory Persistent Agent Rule:"), "Must include Mandatory Persistent Agent Rule section");
     assert.ok(content.includes("Copy Prompt (${STORAGE_PROMPT_VERSION})"), "Button must interpolate STORAGE_PROMPT_VERSION");
@@ -258,7 +259,8 @@ test("Centralized Weekly Monday Upstream Update Suite", async (t) => {
     assert.ok(content.includes("description:"), "Must declare clean description");
     assert.ok(content.includes("addendum"), "Must enforce trigger on component addendum");
     assert.ok(content.includes("No Auto-Bridge or Auto-Enable Without Permission"), "Persistent rule must prohibit auto-bridging or auto-enabling into IDEs without explicit user permission");
-    assert.ok(content.includes("Monday"), "Must reference centralized weekly Monday check");
+    assert.ok(content.includes("every 2 days") && content.includes("every 3 days") && content.includes("1 day per week"), "Must reference one-time upstream update frequency options");
+    assert.ok(content.includes("proceed") && content.includes("user-modified"), "Must require amendment plan approval and user-modified tagging");
   });
 
   await t.test("REST API: /api/central-update-check and /api/central-update-status respond correctly", async () => {

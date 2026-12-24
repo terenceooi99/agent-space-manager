@@ -178,4 +178,74 @@ test("Feature 12: Components Storage Path Modification Tracking & Startup Auto-R
       await new Promise((resolve) => srv.close(resolve));
     }
   });
+
+  await t.test("Any file modified in Components Storage triggers storageModified pending Connect state until Connect runs", async () => {
+    const sbMod = makeSandbox("asm-storage-mod-");
+    const {
+      connectAgent,
+      scanPlugins,
+      buildCategoriesRegistry,
+    } = await import("../manager.mjs");
+    const { updatePluginsCache } = await import("../server.mjs");
+
+    const cacheDir = path.join(sbMod.root, "cache-mod");
+    fs.mkdirSync(cacheDir, { recursive: true });
+    const prevCacheDir = process.env.ASM_CACHE_DIR;
+    process.env.ASM_CACHE_DIR = cacheDir;
+
+    try {
+      const agyDir = path.join(sbMod.home, ".gemini", "config", "plugins");
+      const cfg = {
+        hubRoot: sbMod.hub,
+        ides: [
+          {
+            id: "antigravity",
+            name: "Antigravity",
+            agentType: "antigravity",
+            configPath: agyDir,
+            enabled: true,
+            plugins: { "alpha-plugin": true },
+          },
+        ],
+        projects: [],
+      };
+
+      // 1. Connect baselines the snapshot -> no pending modifications
+      const c1 = connectAgent(cfg, cfg.ides[0], { effHub: sbMod.hub, skipSave: true });
+      assert.equal(c1.success, true);
+      assert.equal(checkComponentsModifications(sbMod.hub).hasChanges, false);
+
+      // 2. Modify a file inside shared/_linked_components/ -> detected as modified
+      const linkedDir = path.join(sbMod.hub, "shared", "_linked_components");
+      fs.mkdirSync(linkedDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(linkedDir, "pair.json"),
+        JSON.stringify({ id: "pair", components: ["alpha-plugin", "beta-plugin"] }),
+        "utf8"
+      );
+      const modRes = checkComponentsModifications(sbMod.hub);
+      assert.equal(modRes.hasChanges, true, "Editing shared/_linked_components must trigger hasChanges");
+
+      // 3. Cache exposes storageModified: true for sandboxed Magpie UI
+      const plugins = scanPlugins(sbMod.hub);
+      updatePluginsCache(sbMod.hub, plugins, buildCategoriesRegistry(plugins, sbMod.hub), null, modRes);
+      const cached = JSON.parse(fs.readFileSync(path.join(cacheDir, "plugins-cache.json"), "utf8"));
+      assert.equal(cached.storageModified, true);
+      assert.ok(cached.storageHash);
+
+      // 4. Clicking Connect again clears hasChanges back to false
+      connectAgent(cfg, cfg.ides[0], { effHub: sbMod.hub, skipSave: true });
+      assert.equal(checkComponentsModifications(sbMod.hub).hasChanges, false);
+
+      // 5. Frontend wires storageModifiedPending -> red Connect button & restart hint
+      const appJs = fs.readFileSync(path.resolve("page", "app.js"), "utf8");
+      assert.ok(appJs.includes("checkStorageModificationsForConnect"));
+      assert.ok(appJs.includes("storageModifiedPending"));
+      assert.ok(appJs.includes('Click "Connect". Manually restart active target agent.'));
+    } finally {
+      if (prevCacheDir === undefined) delete process.env.ASM_CACHE_DIR;
+      else process.env.ASM_CACHE_DIR = prevCacheDir;
+      sbMod.cleanup();
+    }
+  });
 });

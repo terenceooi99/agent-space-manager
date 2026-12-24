@@ -1,7 +1,7 @@
 window.__PLUGINS_CACHE__ = {
   "path": "",
   "count": 12,
-  "updatedAt": 1798121597370,
+  "updatedAt": 1798125126326,
   "plugins": [
     {
       "id": "claude-obsidian",
@@ -1457,7 +1457,7 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "drawio",
       "name": "drawio",
-      "version": "1.15.0",
+      "version": "1.15.3",
       "description": "Official draw.io MCP server (@drawio/mcp) and local draw.io Desktop integration for creating, editing, laying out, and exporting diagrams from natural language prompts.",
       "path": "D:\\Software\\AI Agent Space\\plugins\\drawio",
       "upstream": "https://github.com/jgraph/drawio-mcp",
@@ -1485,13 +1485,25 @@ window.__PLUGINS_CACHE__ = {
           "name": "plugin.json",
           "relPath": "plugin.json",
           "size": 400,
-          "mtime": 1797594012779
+          "mtime": 1798124681580
+        },
+        {
+          "name": "find-shapes.js",
+          "relPath": "skills/drawio-diagram/scripts/find-shapes.js",
+          "size": 3264,
+          "mtime": 1798124663546
+        },
+        {
+          "name": "mermaid-to-drawio.js",
+          "relPath": "skills/drawio-diagram/scripts/mermaid-to-drawio.js",
+          "size": 17796,
+          "mtime": 1798124663955
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/drawio-diagram/SKILL.md",
-          "size": 3152,
-          "mtime": 1797594012945
+          "size": 24277,
+          "mtime": 1798124703368
         }
       ],
       "linkedComponents": [],
@@ -1500,10 +1512,10 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "fastcrw",
       "name": "fastcrw",
-      "version": "1.0.0",
+      "version": "0.61.0",
       "description": "High-performance fastCRW web crawler and markdown extraction tool with MCP server",
       "path": "D:\\Software\\AI Agent Space\\plugins\\fastcrw",
-      "upstream": "https://github.com/fastcrw/fastcrw",
+      "upstream": "https://github.com/fastcrw/crw",
       "hasMcp": true,
       "hasHooks": false,
       "hasApp": false,
@@ -1527,20 +1539,26 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "crw-mcp.exe",
           "relPath": "bin/crw-mcp.exe",
+          "size": 37105152,
+          "mtime": 1797994432000
+        },
+        {
+          "name": "crw-mcp.exe.old",
+          "relPath": "bin/crw-mcp.exe.old",
           "size": 26555392,
           "mtime": 1790776140000
         },
         {
           "name": "crw.exe",
           "relPath": "bin/crw.exe",
-          "size": 37282816,
-          "mtime": 1790776292000
+          "size": 49241088,
+          "mtime": 1797994572000
         },
         {
           "name": "config.default.toml",
           "relPath": "config.default.toml",
-          "size": 18510,
-          "mtime": 1792171829764
+          "size": 19302,
+          "mtime": 1798124623131
         },
         {
           "name": "mcp_config.json",
@@ -1551,20 +1569,20 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "plugin.json",
           "relPath": "plugin.json",
-          "size": 245,
-          "mtime": 1794139092913
+          "size": 227,
+          "mtime": 1798124585129
         },
         {
           "name": "server.json",
           "relPath": "server.json",
-          "size": 741,
-          "mtime": 1792171829966
+          "size": 713,
+          "mtime": 1798124623461
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/crw-search/SKILL.md",
-          "size": 1319,
-          "mtime": 1793160824269
+          "size": 1472,
+          "mtime": 1798124585224
         }
       ],
       "linkedComponents": [
@@ -1871,10 +1889,10 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "jevgraph",
       "name": "jevgraph",
-      "version": "1.0.0",
+      "version": "0.5.1",
       "description": "JevGraph non-code document and specification relation extraction engine",
       "path": "D:\\Software\\AI Agent Space\\plugins\\jevgraph",
-      "upstream": "https://github.com/jevgraph/jevgraph",
+      "upstream": "https://github.com/chenmingtang830/jevgraph",
       "hasMcp": false,
       "hasHooks": false,
       "hasApp": false,
@@ -1891,8 +1909,8 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "plugin.json",
           "relPath": "plugin.json",
-          "size": 246,
-          "mtime": 1794139092915
+          "size": 238,
+          "mtime": 1798124585322
         },
         {
           "name": "pyproject.toml",
@@ -1903,14 +1921,14 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "SKILL.md",
           "relPath": "skills/jevgraph-build/SKILL.md",
-          "size": 2851,
-          "mtime": 1793160824293
+          "size": 2968,
+          "mtime": 1798124598348
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/jevgraph-query/SKILL.md",
-          "size": 1712,
-          "mtime": 1793160824293
+          "size": 1829,
+          "mtime": 1798124598447
         }
       ],
       "linkedComponents": [],
@@ -1938,8 +1956,8 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "cdp_launcher.mjs",
           "relPath": "cdp_launcher.mjs",
-          "size": 8055,
-          "mtime": 1798117307641
+          "size": 8168,
+          "mtime": 1798124662133
         },
         {
           "name": "mcp_config.json",
@@ -2130,7 +2148,7 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "ponytail",
       "name": "ponytail",
-      "version": "1.0.0",
+      "version": "5.4.0",
       "description": "Minimalist YAGNI development philosophy: reach for standard library and minimal diffs",
       "path": "D:\\Software\\AI Agent Space\\plugins\\ponytail",
       "upstream": "https://github.com/DietrichGebert/ponytail",
@@ -2145,7 +2163,8 @@ window.__PLUGINS_CACHE__ = {
         "ponytail-debt",
         "ponytail-gain",
         "ponytail-help",
-        "ponytail-review"
+        "ponytail-review",
+        "ponytail-task-to-pr"
       ],
       "rules": [],
       "agents": [],
@@ -2154,44 +2173,50 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "plugin.json",
           "relPath": "plugin.json",
-          "size": 332,
-          "mtime": 1794139092916
+          "size": 314,
+          "mtime": 1798124717998
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail/SKILL.md",
-          "size": 5240,
-          "mtime": 1793160824300
+          "size": 3606,
+          "mtime": 1798124717953
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail-audit/SKILL.md",
-          "size": 1844,
-          "mtime": 1793160824300
+          "size": 5527,
+          "mtime": 1798124717958
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail-debt/SKILL.md",
-          "size": 1895,
-          "mtime": 1793160824300
+          "size": 1879,
+          "mtime": 1798124717959
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail-gain/SKILL.md",
-          "size": 2165,
-          "mtime": 1793160824301
+          "size": 2274,
+          "mtime": 1798124717960
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail-help/SKILL.md",
-          "size": 1750,
-          "mtime": 1793160824302
+          "size": 3471,
+          "mtime": 1798124717961
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/ponytail-review/SKILL.md",
-          "size": 1930,
-          "mtime": 1793160824302
+          "size": 5424,
+          "mtime": 1798124717963
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/ponytail-task-to-pr/SKILL.md",
+          "size": 8444,
+          "mtime": 1798124717965
         }
       ],
       "linkedComponents": [],
@@ -2200,7 +2225,7 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "stagehand",
       "name": "stagehand",
-      "version": "1.0.0",
+      "version": "4.5.0",
       "description": "Stagehand browser automation and web extraction MCP server",
       "path": "D:\\Software\\AI Agent Space\\plugins\\stagehand",
       "upstream": "https://github.com/browserbase/stagehand",
@@ -2228,26 +2253,26 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "model_config.mjs",
           "relPath": "agent/model_config.mjs",
-          "size": 5586,
-          "mtime": 1798117389046
+          "size": 5690,
+          "mtime": 1798124662572
         },
         {
           "name": "package-lock.json",
           "relPath": "agent/package-lock.json",
           "size": 56125,
-          "mtime": 1792173936347
+          "mtime": 1798124628035
         },
         {
           "name": "package.json",
           "relPath": "agent/package.json",
           "size": 429,
-          "mtime": 1792173906198
+          "mtime": 1798124628020
         },
         {
           "name": "run_stagehand.mjs",
           "relPath": "agent/run_stagehand.mjs",
-          "size": 7399,
-          "mtime": 1798117373455
+          "size": 7506,
+          "mtime": 1798124662708
         },
         {
           "name": "mcp_config.json",
@@ -2258,20 +2283,20 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "plugin.json",
           "relPath": "plugin.json",
-          "size": 232,
-          "mtime": 1794139092917
+          "size": 217,
+          "mtime": 1798124635108
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/browserdefaultclean/SKILL.md",
-          "size": 2110,
-          "mtime": 1798117342170
+          "size": 2224,
+          "mtime": 1798124635012
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/browsernotdefault/SKILL.md",
-          "size": 8303,
-          "mtime": 1798117342014
+          "size": 8443,
+          "mtime": 1798124634916
         }
       ],
       "linkedComponents": [
@@ -2301,7 +2326,7 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "trail-code",
       "name": "trail-code",
-      "version": "0.29.0",
+      "version": "0.32.0",
       "description": "The self-learning context layer for coding agents. Maps your codebase into a context graph, traces call hierarchies, and stores team learnings and decisions.",
       "path": "D:\\Software\\AI Agent Space\\plugins\\trail-code",
       "upstream": "https://github.com/trailhq/Trail-Code",
@@ -2326,8 +2351,8 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "trail-hook.mjs",
           "relPath": "hooks/trail-hook.mjs",
-          "size": 19288,
-          "mtime": 1795071996225
+          "size": 19418,
+          "mtime": 1798124681868
         },
         {
           "name": "hooks.json",
@@ -2350,26 +2375,26 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "package.json",
           "relPath": "package.json",
-          "size": 3143,
-          "mtime": 1794650362197
+          "size": 3429,
+          "mtime": 1798124664686
         },
         {
           "name": "plugin.json",
           "relPath": "plugin.json",
           "size": 399,
-          "mtime": 1794650759487
+          "mtime": 1798124681677
         },
         {
           "name": "README.md",
           "relPath": "README.md",
-          "size": 64525,
-          "mtime": 1794650361973
+          "size": 64128,
+          "mtime": 1798124665038
         },
         {
           "name": "trailhq-trail-code-auto.md",
           "relPath": "rules/trailhq-trail-code-auto.md",
-          "size": 2568,
-          "mtime": 1795071939919
+          "size": 2656,
+          "mtime": 1798124681778
         },
         {
           "name": "SKILL.md",
@@ -2409,86 +2434,104 @@ window.__PLUGINS_CACHE__ = {
         {
           "name": "openai.yaml",
           "relPath": "skills/unslop/agents/openai.yaml",
-          "size": 200,
-          "mtime": 1794591519310
+          "size": 196,
+          "mtime": 1798124686786
+        },
+        {
+          "name": "cjk.md",
+          "relPath": "skills/unslop/references/cjk.md",
+          "size": 2822,
+          "mtime": 1798124687096
         },
         {
           "name": "effects.md",
           "relPath": "skills/unslop/references/effects.md",
-          "size": 4977,
-          "mtime": 1794591519310
+          "size": 4864,
+          "mtime": 1798124687405
         },
         {
           "name": "beacon-engraving.webp",
           "relPath": "skills/unslop/references/refs/beacon-engraving.webp",
           "size": 569124,
-          "mtime": 1794591519312
+          "mtime": 1798124688899
         },
         {
           "name": "meadow-3d.webp",
           "relPath": "skills/unslop/references/refs/meadow-3d.webp",
           "size": 286608,
-          "mtime": 1794591519313
+          "mtime": 1798124689625
         },
         {
           "name": "story-dashboard-frames.webp",
           "relPath": "skills/unslop/references/refs/story-dashboard-frames.webp",
           "size": 187334,
-          "mtime": 1794591519314
+          "mtime": 1798124690328
         },
         {
           "name": "unslop-dashboard-after.webp",
           "relPath": "skills/unslop/references/refs/unslop-dashboard-after.webp",
           "size": 74724,
-          "mtime": 1794591519314
+          "mtime": 1798124690949
         },
         {
           "name": "unslop-hero-after.webp",
           "relPath": "skills/unslop/references/refs/unslop-hero-after.webp",
           "size": 223664,
-          "mtime": 1794591519315
+          "mtime": 1798124691410
         },
         {
           "name": "refs.md",
           "relPath": "skills/unslop/references/refs.md",
-          "size": 2475,
-          "mtime": 1794591519310
+          "size": 2458,
+          "mtime": 1798124687708
+        },
+        {
+          "name": "rtl.md",
+          "relPath": "skills/unslop/references/rtl.md",
+          "size": 10823,
+          "mtime": 1798124691728
         },
         {
           "name": "signs.md",
           "relPath": "skills/unslop/references/signs.md",
-          "size": 7141,
-          "mtime": 1794591519316
+          "size": 8711,
+          "mtime": 1798124692039
         },
         {
           "name": "tokens.md",
           "relPath": "skills/unslop/references/tokens.md",
-          "size": 6629,
-          "mtime": 1794591519316
+          "size": 6782,
+          "mtime": 1798124692342
         },
         {
           "name": "visuals.md",
           "relPath": "skills/unslop/references/visuals.md",
-          "size": 8390,
-          "mtime": 1794591519316
+          "size": 8306,
+          "mtime": 1798124692643
         },
         {
           "name": "snapshot.mjs",
           "relPath": "skills/unslop/scripts/snapshot.mjs",
-          "size": 8468,
-          "mtime": 1794591519317
+          "size": 11156,
+          "mtime": 1798124692965
+        },
+        {
+          "name": "story-path.mjs",
+          "relPath": "skills/unslop/scripts/story-path.mjs",
+          "size": 2405,
+          "mtime": 1798124693277
         },
         {
           "name": "story.mjs",
           "relPath": "skills/unslop/scripts/story.mjs",
-          "size": 25885,
-          "mtime": 1794591519317
+          "size": 25601,
+          "mtime": 1798124693582
         },
         {
           "name": "SKILL.md",
           "relPath": "skills/unslop/SKILL.md",
-          "size": 31939,
-          "mtime": 1794591519411
+          "size": 33569,
+          "mtime": 1798124686465
         }
       ],
       "linkedComponents": [],
@@ -2497,7 +2540,7 @@ window.__PLUGINS_CACHE__ = {
     {
       "id": "ms-playwright",
       "name": "ms-playwright",
-      "version": "1.2.43",
+      "version": "1.66.1",
       "description": "Playwright browser binaries (Chromium, Headless Shell, FFmpeg) for headless and headed browser automation",
       "path": "D:\\Software\\AI Agent Space\\app\\ms-playwright",
       "upstream": "https://github.com/microsoft/playwright",
@@ -2524,34 +2567,34 @@ window.__PLUGINS_CACHE__ = {
           "name": ".links/",
           "relPath": ".links/",
           "size": 0,
-          "mtime": 1794839344589,
+          "mtime": 1798124628669,
           "isDir": true
         },
         {
           "name": "app.json",
           "relPath": "app.json",
           "size": 312,
-          "mtime": 1794918131555
+          "mtime": 1798124681475
         },
         {
-          "name": "chromium-1243/",
-          "relPath": "chromium-1243/",
+          "name": "chromium-1260/",
+          "relPath": "chromium-1260/",
           "size": 0,
-          "mtime": 1794839344596,
+          "mtime": 1798124649468,
           "isDir": true
         },
         {
-          "name": "chromium_headless_shell-1243/",
-          "relPath": "chromium_headless_shell-1243/",
+          "name": "chromium_headless_shell-1260/",
+          "relPath": "chromium_headless_shell-1260/",
           "size": 0,
-          "mtime": 1794839345001,
+          "mtime": 1798124661774,
           "isDir": true
         },
         {
-          "name": "ffmpeg-1011/",
-          "relPath": "ffmpeg-1011/",
+          "name": "ffmpeg-1013/",
+          "relPath": "ffmpeg-1013/",
           "size": 0,
-          "mtime": 1794839345306,
+          "mtime": 1798124650106,
           "isDir": true
         },
         {
@@ -2607,7 +2650,7 @@ window.__PLUGINS_CACHE__ = {
       {
         "id": "drawio",
         "name": "drawio",
-        "version": "1.15.0",
+        "version": "1.15.3",
         "path": "D:\\Software\\AI Agent Space\\plugins\\drawio",
         "description": "Official draw.io MCP server (@drawio/mcp) and local draw.io Desktop integration for creating, editing, laying out, and exporting diagrams from natural language prompts.",
         "componentType": "plugin",
@@ -2615,14 +2658,14 @@ window.__PLUGINS_CACHE__ = {
         "hasApp": false,
         "appsCount": 0,
         "skillsCount": 1,
-        "filesCount": 3,
+        "filesCount": 5,
         "hasMcp": true,
         "hasHooks": false
       },
       {
         "id": "fastcrw",
         "name": "fastcrw",
-        "version": "1.0.0",
+        "version": "0.61.0",
         "path": "D:\\Software\\AI Agent Space\\plugins\\fastcrw",
         "description": "High-performance fastCRW web crawler and markdown extraction tool with MCP server",
         "componentType": "plugin",
@@ -2630,7 +2673,7 @@ window.__PLUGINS_CACHE__ = {
         "hasApp": false,
         "appsCount": 0,
         "skillsCount": 1,
-        "filesCount": 8,
+        "filesCount": 9,
         "hasMcp": true,
         "hasHooks": false
       },
@@ -2652,7 +2695,7 @@ window.__PLUGINS_CACHE__ = {
       {
         "id": "jevgraph",
         "name": "jevgraph",
-        "version": "1.0.0",
+        "version": "0.5.1",
         "path": "D:\\Software\\AI Agent Space\\plugins\\jevgraph",
         "description": "JevGraph non-code document and specification relation extraction engine",
         "componentType": "plugin",
@@ -2697,22 +2740,22 @@ window.__PLUGINS_CACHE__ = {
       {
         "id": "ponytail",
         "name": "ponytail",
-        "version": "1.0.0",
+        "version": "5.4.0",
         "path": "D:\\Software\\AI Agent Space\\plugins\\ponytail",
         "description": "Minimalist YAGNI development philosophy: reach for standard library and minimal diffs",
         "componentType": "plugin",
         "isApp": false,
         "hasApp": false,
         "appsCount": 0,
-        "skillsCount": 6,
-        "filesCount": 7,
+        "skillsCount": 7,
+        "filesCount": 8,
         "hasMcp": false,
         "hasHooks": false
       },
       {
         "id": "stagehand",
         "name": "stagehand",
-        "version": "1.0.0",
+        "version": "4.5.0",
         "path": "D:\\Software\\AI Agent Space\\plugins\\stagehand",
         "description": "Stagehand browser automation and web extraction MCP server",
         "componentType": "plugin",
@@ -2727,7 +2770,7 @@ window.__PLUGINS_CACHE__ = {
       {
         "id": "trail-code",
         "name": "trail-code",
-        "version": "0.29.0",
+        "version": "0.32.0",
         "path": "D:\\Software\\AI Agent Space\\plugins\\trail-code",
         "description": "The self-learning context layer for coding agents. Maps your codebase into a context graph, traces call hierarchies, and stores team learnings and decisions.",
         "componentType": "plugin",
@@ -2750,14 +2793,14 @@ window.__PLUGINS_CACHE__ = {
         "hasApp": false,
         "appsCount": 0,
         "skillsCount": 1,
-        "filesCount": 15,
+        "filesCount": 18,
         "hasMcp": false,
         "hasHooks": false
       },
       {
         "id": "ms-playwright",
         "name": "ms-playwright",
-        "version": "1.2.43",
+        "version": "1.66.1",
         "path": "D:\\Software\\AI Agent Space\\app\\ms-playwright",
         "description": "Playwright browser binaries (Chromium, Headless Shell, FFmpeg) for headless and headed browser automation",
         "componentType": "app",
@@ -3058,6 +3101,12 @@ window.__PLUGINS_CACHE__ = {
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\ponytail\\skills\\ponytail-review"
       },
       {
+        "name": "ponytail-task-to-pr",
+        "pluginId": "ponytail",
+        "pluginName": "ponytail",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\ponytail\\skills\\ponytail-task-to-pr"
+      },
+      {
         "name": "browserdefaultclean",
         "pluginId": "stagehand",
         "pluginName": "stagehand",
@@ -3114,7 +3163,7 @@ window.__PLUGINS_CACHE__ = {
       {
         "id": "ms-playwright",
         "name": "ms-playwright",
-        "version": "1.2.43",
+        "version": "1.66.1",
         "pluginId": "ms-playwright",
         "pluginName": "ms-playwright",
         "description": "Playwright browser binaries (Chromium, Headless Shell, FFmpeg) for headless and headed browser automation",
@@ -3143,5 +3192,8 @@ window.__PLUGINS_CACHE__ = {
       "bidirectional": true,
       "sourceFile": "D:\\Software\\AI Agent Space\\shared\\_linked_components\\browsernotdefault.json"
     }
-  ]
+  ],
+  "storageHash": "f43ad47e76f4e982918e13776653102e6d25a08e6409803f46da90cede8fc0ba",
+  "storageModified": false,
+  "storageDiffSummary": "Components Storage Path is up to date (no changes detected)"
 };

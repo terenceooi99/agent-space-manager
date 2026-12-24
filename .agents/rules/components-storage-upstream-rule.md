@@ -112,11 +112,11 @@ When the user requests removing, deleting, or uninstalling a plugin:
 
 ---
 
-## 5. Prohibition of Decentralized Component Updaters
-- **Strict Prohibition**: NEVER create local, decentralized update checking scripts (such as `update_checker.mjs` or `update_check_state.json`) inside component folders or shared directories.
-- **Centralized Update Checking**: All update checks for components installed in Components Storage Path are strictly centralized within the Agent Space Manager plugin.
-- **Weekly Schedule**: Centralized update checks execute **once per week**, on the first day starting on **Monday** whenever the user starts up Magpie.
-- If legacy decentralized update scripts or state files are encountered during addendum, edits, or removals, immediately remove them.
+## 5. Automated Upstream Updates & Preservation of User Modifications
+- **Prohibit Decentralized Component Updaters**: NEVER create local, per-component update checking scripts (such as `update_checker.mjs` or `update_check_state.json`) inside component folders or shared directories. Immediately remove legacy local updaters if encountered.
+- **Automated Upstream Checking & Cross-Agent Automation Task (First-Time Setup Only)**: Check whether the centralized upstream-update automation task already exists. **On first-time setup only** (if not yet set up), prompt and ask the user **one time only** to choose the update frequency (**every 2 days**, **every 3 days**, or **1 day per week**), then create **one** centralized scheduled automation task with **manual on-demand run** ability using the active agent's native automation feature (e.g. Antigravity's native scheduled automation sidecar so the user can manually click Run/Update anytime, or the host agent's native scheduler/workflow/command trigger on other agents) to check and update all components in Components Storage Path from their recorded upstream links. **If already set up, skip asking and do not recreate it.**
+- **Preserve & Amend User Self-Improvements (Plan-Before-Amend Gate)**: When updating any component from upstream, **NEVER delete** user self-improved or modified items. Instead, amend/adapt those modifications to fit the updated upstream component—and **always present an amendment plan first** for the user to manually review and explicitly say **"proceed"** before applying changes.
+- **Tag User Modifications**: Whenever the user modifies or self-improves a component relative to its original upstream, leave a clear note/tag (e.g. `<!-- user-modified: <summary> -->`) inside the skill `.md` file or corresponding file in that component's folder so future upstream updates reliably detect and protect the customization.
 
 ---
 

@@ -58,7 +58,7 @@ describe("Feature 9 & 11: REST API Server, Agent Profiles Endpoint & CORS Securi
         const travRes = await fetch(`${base}/..%2fpackage.json`);
         assert.equal(travRes.status, 403, "Must block path traversal outside page/");
 
-        // 5. /api/rescan triggers full rescan and returns connection status
+        // 5. /api/rescan triggers full rescan and returns connection status without false storageModified
         const rescan = await fetch(`${base}/api/rescan`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -66,7 +66,16 @@ describe("Feature 9 & 11: REST API Server, Agent Profiles Endpoint & CORS Securi
         }).then((r) => r.json());
         assert.equal(rescan.success, true);
         assert.equal(rescan.pluginCount, 4);
+        assert.equal(rescan.storageModified, false);
         assert.ok(rescan.sync);
+
+        const rescanAgain = await fetch(`${base}/api/rescan`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ hubRoot: sb.hub }),
+        }).then((r) => r.json());
+        assert.equal(rescanAgain.hadChanges, false, "Second rescan with no file changes must report hadChanges: false");
+        assert.equal(rescanAgain.storageModified, false, "Second rescan with no file changes must keep storageModified: false");
 
         // 6. /api/remove-ide unlinks and removes specified IDE
         const saveIde = await fetch(`${base}/api/save`, {

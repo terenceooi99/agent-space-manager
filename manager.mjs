@@ -2596,6 +2596,11 @@ export function connectAgent(hubConfig, targetIde, options = {}) {
     writeHubCommunicationFiles(effectiveHub, config, plugins, { ides: [syncResult] });
   } catch {}
 
+  try {
+    const currentSnap = getComponentsStorageSnapshot(effectiveHub);
+    saveComponentsStorageSnapshot(effectiveHub, currentSnap);
+  } catch {}
+
   // 8. Prune stale handoff directories on disk for removed duplicate IDs
   for (const dupId of removedDuplicateIds) {
     if (dupId && dupId !== canonicalId) {

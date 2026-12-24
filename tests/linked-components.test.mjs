@@ -107,7 +107,7 @@ describe("Linked Components Auto-Enablement (shared/_linked_components)", () => 
     }
   });
 
-  test("scanPlugins attaches linkedComponents and enabling one component auto-enables related ones while preserving explicit disable", async () => {
+  test("scanPlugins attaches linkedComponents and toggling one component auto-enables and auto-disables related ones", async () => {
     const sb = makeSandbox("test-linked-auto-");
     try {
       seedBrowserStack(sb.hub);
@@ -145,7 +145,7 @@ describe("Linked Components Auto-Enablement (shared/_linked_components)", () => 
       assert.equal(step1.plugins["nonexistent-comp"], undefined);
       assert.deepEqual(step1.autoEnabled, ["fastcrw", "lightpanda", "ms-playwright"]);
 
-      // Explicitly disabling `lightpanda` afterwards must NOT re-enable it or turn off siblings
+      // Disabling `lightpanda` afterwards auto-disables its linked siblings
       const step2 = m.applyLinkedComponentsAutoEnable(
         step1.plugins,
         { ...step1.plugins, lightpanda: false },
@@ -153,10 +153,11 @@ describe("Linked Components Auto-Enablement (shared/_linked_components)", () => 
         plugins
       );
       assert.equal(step2.plugins.lightpanda, false);
-      assert.equal(step2.plugins.stagehand, true);
-      assert.equal(step2.plugins.fastcrw, true);
-      assert.equal(step2.plugins["ms-playwright"], true);
+      assert.equal(step2.plugins.stagehand, false);
+      assert.equal(step2.plugins.fastcrw, false);
+      assert.equal(step2.plugins["ms-playwright"], false);
       assert.deepEqual(step2.autoEnabled, []);
+      assert.deepEqual(step2.autoDisabled, ["fastcrw", "ms-playwright", "stagehand"]);
     } finally {
       sb.cleanup();
     }
@@ -243,11 +244,12 @@ describe("Linked Components Auto-Enablement (shared/_linked_components)", () => 
     }
   });
 
-  test("UI app.js wires linked component auto-enable without native dialogs", () => {
+  test("UI app.js wires linked component auto-enable and auto-disable in real time without native dialogs", () => {
     const appJs = fs.readFileSync(path.resolve("page/app.js"), "utf8");
     assert.ok(appJs.includes("getLinkedComponentIdsFor"), "app.js must define getLinkedComponentIdsFor");
     assert.ok(appJs.includes("badge-linked"), "app.js must render linked badge");
-    assert.ok(appJs.includes("Auto-enabled linked components:"), "app.js must notify via non-blocking toast");
+    assert.ok(appJs.includes("tog.checked = checked"), "app.js must sync linked checkboxes on both enable and disable");
+    assert.ok(appJs.includes("Auto-disabled") && appJs.includes("Auto-enabled"), "app.js must notify via non-blocking toast for both directions");
     assert.equal(/\bwindow\.(confirm|alert|prompt)\s*\(/.test(appJs), false, "No native browser dialogs allowed");
   });
 });

@@ -94,6 +94,9 @@
   let categorySearchFilter = "";
   let currentSelection = { type: "ide", id: "antigravity" };
   const pendingConnectTargets = new Set();
+  let storageModifiedPending = false;
+  let lastKnownStorageHash = "";
+  let isCheckingStorageMods = false;
   const DEFAULT_CONNECT_HINT = 'Toggle components to configure preferences. Click "Connect" to link and synchronize components with the active target agent.';
   const PENDING_CONNECT_HINT = 'Click "Connect". Manually restart active target agent.';
 
@@ -102,13 +105,54 @@
   }
 
   function updateConnectPendingUI() {
-    const isDirty = pendingConnectTargets.has(getSelectionKey());
+    const isDirty = storageModifiedPending || pendingConnectTargets.has(getSelectionKey());
     const btn = $("connectBtn");
     const hint = $("connectHintText");
     if (btn) btn.classList.toggle("needs-connect", isDirty);
     if (hint) {
       hint.classList.toggle("needs-connect", isDirty);
       hint.textContent = isDirty ? PENDING_CONNECT_HINT : DEFAULT_CONNECT_HINT;
+    }
+  }
+
+  async function checkStorageModificationsForConnect() {
+    if (isCheckingStorageMods) return;
+    isCheckingStorageMods = true;
+    try {
+      const effective = computeEffectiveHubPath();
+      const targetPath = effective?.path || "";
+      let hasChanges = false;
+      let currentHash = "";
+
+      const res = await apiClient.checkModifications(targetPath);
+      if (res && typeof res === "object") {
+        hasChanges = Boolean(res.hasChanges && !res.diff?.isInitial);
+        currentHash = res.currentSnapshot?.hash || "";
+      } else {
+        // CSP sandbox fallback: reload plugins-cache.js written by background watcher
+        await reloadPluginsCacheScript();
+        const cache = globalThis.__PLUGINS_CACHE__;
+        if (cache && typeof cache === "object") {
+          hasChanges = Boolean(cache.storageModified);
+          currentHash = cache.storageHash || "";
+        }
+      }
+
+      if (hasChanges) {
+        const hashChanged = Boolean(currentHash && currentHash !== lastKnownStorageHash);
+        const wasPending = storageModifiedPending;
+        storageModifiedPending = true;
+        updateConnectPendingUI();
+        if (!wasPending || hashChanged) {
+          lastKnownStorageHash = currentHash || lastKnownStorageHash;
+          await reloadPluginsFromHub(true);
+          renderAll();
+        }
+      } else if (currentHash) {
+        lastKnownStorageHash = currentHash;
+      }
+    } catch { } finally {
+      isCheckingStorageMods = false;
     }
   }
   let autoSyncTimer = null;
@@ -299,6 +343,14 @@
     }
     if (startupSyncResult?.hasChanges && startupSyncResult?.autoReconnected) {
       await reloadPluginsFromHub(true);
+    }
+    if (startupSyncResult?.currentSnapshot?.hash) {
+      lastKnownStorageHash = startupSyncResult.currentSnapshot.hash;
+    } else if (globalThis.__PLUGINS_CACHE__?.storageHash) {
+      lastKnownStorageHash = globalThis.__PLUGINS_CACHE__.storageHash;
+    }
+    if (startupSyncResult?.hasChanges && !startupSyncResult?.autoReconnected) {
+      storageModifiedPending = true;
     }
     statusCheckingUI.finish(
       startupSyncResult?.autoReconnected
@@ -510,18 +562,21 @@
   window.addEventListener("focus", () => {
     recheckAllStatusDots(true);
     checkOmniroute(false);
+    checkStorageModificationsForConnect();
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) {
       recheckAllStatusDots(true);
       checkOmniroute(false);
+      checkStorageModificationsForConnect();
     }
   });
 
-  // Background status dot watcher (throttled to >= 2000ms conforming to Safety Invariant 7)
+  // Background status dot & storage modification watcher (throttled to >= 2000ms conforming to Safety Invariant 7)
   const statusWatcherInterval = setInterval(() => {
     recheckAllStatusDots(true);
     checkOmniroute(false);
+    checkStorageModificationsForConnect();
   }, 5000);
   if (typeof statusWatcherInterval.unref === "function") {
     statusWatcherInterval.unref();
@@ -1730,7 +1785,7 @@
       if (plugin.rules?.length > 0) badges += `<span class="badge badge-rules">Rules</span>`;
       if (plugin.hasHooks) badges += `<span class="badge" style="background:rgba(234,88,12,0.15);color:#ea580c;">Hooks</span>`;
       if (linkedIds.length > 0) {
-        badges += `<span class="badge badge-linked" title="Enabling auto-enables linked components: ${escapeHtml(linkedIds.join(", "))}">Linked (${linkedIds.length})</span>`;
+        badges += `<span class="badge badge-linked" title="Toggling auto-syncs linked components: ${escapeHtml(linkedIds.join(", "))}">Linked (${linkedIds.length})</span>`;
       }
 
       ensurePluginFiles(plugin);
@@ -1903,28 +1958,40 @@
         };
         clearVerified(plugin.id);
 
-        // Auto-enable related linked components when enabling a component
-        const autoEnabledIds = [];
-        if (checked && targetPlugins) {
-          const relatedIds = getLinkedComponentIdsFor(plugin.id);
+        // Auto-enable or auto-disable related linked components in real time
+        const autoSyncedIds = [];
+        const relatedIds = targetPlugins ? getLinkedComponentIdsFor(plugin.id) : [];
+        if (targetPlugins && relatedIds.length > 0) {
           for (const relId of relatedIds) {
-            if (targetPlugins[relId] !== true) {
-              targetPlugins[relId] = true;
-              clearVerified(relId);
-              autoEnabledIds.push(relId);
+            if (checked) {
+              if (targetPlugins[relId] !== true) {
+                targetPlugins[relId] = true;
+                clearVerified(relId);
+                autoSyncedIds.push(relId);
+              }
+            } else {
+              const wasActive =
+                targetPlugins[relId] === true ||
+                (targetPlugins[relId] === undefined && activeMap[relId] === true);
+              if (wasActive) {
+                targetPlugins[relId] = false;
+                clearVerified(relId);
+                autoSyncedIds.push(relId);
+              }
             }
           }
         }
 
-        // Live update status dot for this component and any auto-enabled linked rows
-        const affectedSet = new Set([plugin.id, ...autoEnabledIds]);
+        // Live update checkbox & status dot for this component and all linked rows in real time
+        const linkedSet = new Set(relatedIds);
+        const affectedSet = new Set([plugin.id, ...relatedIds]);
         tableBody.querySelectorAll("tr").forEach((tr) => {
           const tog = tr.querySelector(".plugin-toggle");
           if (!tog) return;
           const pid = tog.dataset.plugin;
           if (!affectedSet.has(pid)) return;
-          if (autoEnabledIds.includes(pid)) {
-            tog.checked = true;
+          if (linkedSet.has(pid)) {
+            tog.checked = checked;
           }
           const pObj = discoveredPlugins.find((p) => p.id === pid);
           if (!pObj) return;
@@ -1937,12 +2004,16 @@
           }
         });
 
-        if (autoEnabledIds.length > 0) {
-          const names = autoEnabledIds.map((id) => {
+        if (autoSyncedIds.length > 0) {
+          const names = autoSyncedIds.map((id) => {
             const pObj = discoveredPlugins.find((p) => p.id === id);
             return pObj?.name || id;
           });
-          showToast(`Auto-enabled linked components: ${names.join(", ")}`, "info", 4000);
+          showToast(
+            `${checked ? "Auto-enabled" : "Auto-disabled"} linked components: ${names.join(", ")}`,
+            "info",
+            4000
+          );
         }
 
         triggerSavePreferences();
@@ -2380,7 +2451,7 @@
     }
 
     // Standardize Storage Structure Prompt Copy Button (with version display)
-    const STORAGE_PROMPT_VERSION = "V1.10";
+    const STORAGE_PROMPT_VERSION = "V1.11";
     const btnCopyPrompt = $("btnCopyStoragePrompt");
     if (btnCopyPrompt) {
       const originalText = `Copy Prompt (${STORAGE_PROMPT_VERSION})`;
@@ -2395,31 +2466,33 @@
 ${targetPathHeader}Enforce this Components Storage layout, rules, and cleanup invariants:
 
 1. Layout (<Components Storage Path>/):
-- plugins/<name>/: plugin.json ("upstream"), optional mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
-- app/<name>/: app.json ("id","name","version","description","upstream", opt "env"/"executable") + runtimes (e.g. ms-playwright; never in shared/)
+- plugins/<name>/: plugin.json ("upstream"), opt mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
+- app/<name>/: app.json ("id","name","version","description","upstream", opt "env"/"executable") + runtimes (ms-playwright; never in shared/)
 - shared/: agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, _linked_components/ (*.json|*.md), joint skill dirs (named after joining skills, e.g. stagehand-fastcrw) — preserve always
 - skills/: standalone skills only; catalogs: hub-config.json, plugins.json, apps.json, skills.json
 
 2. Collisions, Duplicates & No Auto-Bridging:
-- Collisions: Prefix colliding plugin skills with plugin name (A-plan, B-plan); suffix other duplicates -1, -2.
-- No Duplicate Standalone Copies: Never keep plugin-owned copies in root skills/, rules/, agents/, or IDE configs (~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}, ~/.cursor/rules/, ~/.claude/); remove old duplicates without adding junctions.
-- No Auto-Bridge or Auto-Enable Without Permission: Only write inside <Components Storage Path> (plugins/, app/, skills/). Never auto-create IDE junctions/symlinks/configs or auto-enable in catalogs without explicit user permission; Magpie manages activation.
-- Plugin-Scoped MCP Paths: Keep relative script args (e.g. cdp_launcher.mjs) inside plugins/<name>/mcp_config.json, never top-level IDE mcp_config.json.
+- Collisions: Prefix colliding plugin skills (A-plan, B-plan); suffix other duplicates -1, -2.
+- No Duplicate Standalone Copies: No plugin-owned copies in root skills/, rules/, agents/, or IDE configs (~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}, ~/.cursor/rules/, ~/.claude/); remove old duplicates without adding junctions.
+- No Auto-Bridge or Auto-Enable Without Permission: Only write under <Components Storage Path> (plugins/, app/, skills/). Never auto-create IDE links/configs or auto-enable in catalogs without explicit permission; Magpie manages activation.
+- Plugin-Scoped MCP Paths: Keep relative script args (cdp_launcher.mjs) in plugins/<name>/mcp_config.json, never top-level IDE mcp_config.json.
 
 3. Linked Components (shared/_linked_components/*.json|*.md):
-- For multi-component workflows (e.g. /browsernotdefault -> stagehand, fastcrw, lightpanda, ms-playwright), add a group (id, skills, components, bidirectional: true) so enabling one in Magpie auto-enables its linked components.
+- For multi-component workflows (/browsernotdefault -> stagehand, fastcrw, lightpanda, ms-playwright), add a group (id, skills, components, bidirectional: true) so toggling one in Magpie auto-enables/disables linked components.
 
 4. Mandatory Upstream Links:
 - plugin.json & app.json: "upstream": "https://github.com/<owner>/<repo>".
 - SKILL.md, rules/*.md, agents/*.md: upstream: "https://github.com/<owner>/<repo>" in YAML frontmatter.
 
 5. Complete Removal & Cleanup:
-- Remove ALL related artifacts together: plugins/ or app/ dir, bridged junctions, MCP/hook entries, trim intents in shared/middleware-intents.json, and prune IDs in shared/_linked_components/.
+- Remove ALL related artifacts: plugins/ or app/ dir, bridged junctions, MCP/hook entries, trim intents in shared/middleware-intents.json, and prune IDs in shared/_linked_components/.
 
-6. Updates, Encoding & Stability:
-- Centralized Weekly Update Checking: Remove and prohibit local updaters (update_checker.mjs, update_check_state.json); Magpie checks on Monday startup.
-- Strict UTF-8 without BOM for all JSON/Markdown (no PowerShell 5.1 defaults).
-- One-Time Rearrangement Stability: Do not reorganize existing folders unless explicitly requested.
+6. Automated Upstream Updates, User Mods, Encoding & Stability:
+- Automated Upstream Updates: Remove/prohibit local updaters (update_checker.mjs, update_check_state.json). On first-time setup only (if no upstream automation exists), ask user ONE TIME ONLY for frequency (every 2 days, every 3 days, or 1 day per week) and create ONE native scheduled automation task with manual click/on-demand run (e.g. Antigravity automation sidecar, or host agent's native scheduler/workflow trigger) to update all components from upstream; skip asking once already set up.
+- Preserve User Mods: Never delete user self-improved/modified items on updates—amend them to fit upstream. Show an amendment plan first and wait for "proceed".
+- Tag User Mods: Leave a tag (e.g. <!-- user-modified: ... -->) in the skill .md or component file whenever modifying from upstream.
+- Strict UTF-8 without BOM (no PowerShell 5.1 defaults).
+- One-Time Rearrangement Stability: Never reorganize existing folders unless requested.
 
 7. Smart Middleware Intents (shared/middleware-intents.json):
 - Initial Run Seeding: If missing/incomplete, scan plugins/ and seed shared/middleware-intents.json (tool patterns + intent keywords). Update on add; trim on removal.
@@ -2911,6 +2984,14 @@ ${targetPathHeader}Enforce this Components Storage layout, rules, and cleanup in
 
           if (connectRes && connectRes.success !== false) {
             pendingConnectTargets.delete(connectKey);
+            storageModifiedPending = false;
+            try {
+              const eff = computeEffectiveHubPath();
+              const freshMod = await apiClient.checkModifications(eff?.path || "");
+              if (freshMod?.currentSnapshot?.hash) {
+                lastKnownStorageHash = freshMod.currentSnapshot.hash;
+              }
+            } catch { }
             updateConnectPendingUI();
             let syncResult = connectRes.result || connectRes.sync;
             if (connectRes.sync?.results) {
@@ -3033,6 +3114,14 @@ ${targetPathHeader}Enforce this Components Storage layout, rules, and cleanup in
 
         await persistConfig(true);
         await reloadPluginsFromHub(true);
+        if (scanResult?.storageHash) {
+          lastKnownStorageHash = scanResult.storageHash;
+        } else if (globalThis.__PLUGINS_CACHE__?.storageHash) {
+          lastKnownStorageHash = globalThis.__PLUGINS_CACHE__.storageHash;
+        }
+        if (scanResult?.hadChanges === true) {
+          storageModifiedPending = true;
+        }
         renderAll();
 
         await new Promise((r) => setTimeout(r, 250));

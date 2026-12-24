@@ -12,8 +12,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-const MAX_PROMPT_CHARS = 3200;
-const MAX_PROMPT_LINES = 38;
+const MAX_PROMPT_CHARS = 3700;
+const MAX_PROMPT_LINES = 42;
 
 function readRepoFile(...segments) {
   return fs.readFileSync(path.resolve(...segments), "utf8");
@@ -89,10 +89,26 @@ const FEATURE_CONTRACTS = [
     requiredInPrompt: ["Complete Removal & Cleanup", "shared/middleware-intents.json", "shared/_linked_components"],
   },
   {
-    name: "Centralized Monday Update Checking & No Local Updaters",
+    name: "Automated Upstream Updates, One-Time Frequency & User Modification Preservation",
     detectInCode: (code) =>
       code.manager.includes("checkCentralizedUpstreamUpdates") && code.manager.includes("removeComponentUpdateMechanisms"),
-    requiredInPrompt: ["Centralized Weekly Update Checking", "Monday", "update_checker.mjs", "update_check_state.json"],
+    requiredInPrompt: [
+      "Automated Upstream Updates",
+      "automation task",
+      "manual",
+      "native",
+      "every 2 days",
+      "every 3 days",
+      "1 day per week",
+      "ONE TIME ONLY",
+      "first-time setup only",
+      "skip asking once already set up",
+      "Never delete user self-improved/modified items",
+      "proceed",
+      "user-modified",
+      "update_checker.mjs",
+      "update_check_state.json",
+    ],
   },
   {
     name: "Strict UTF-8 No BOM & One-Time Rearrangement Stability",
@@ -186,6 +202,9 @@ function readManagerAndLibs() {
     assert.ok(rule.includes("No Auto-Bridge or Auto-Enable Without Permission"), "Must prohibit auto-bridging/auto-enabling");
     assert.ok(rule.includes("_linked_components"), "Must document shared/_linked_components/ preservation & cleanup");
     assert.ok(rule.includes("middleware-intents.json"), "Must document shared/middleware-intents.json");
-    assert.ok(rule.includes("Monday"), "Must reference centralized Monday update checks");
+    assert.ok(rule.includes("every 2 days") && rule.includes("every 3 days") && rule.includes("1 day per week"), "Must define one-time frequency options");
+    assert.ok(rule.includes("automation task") && rule.includes("manual"), "Must specify cross-agent native automation task with manual trigger");
+    assert.ok(rule.includes("first-time setup only") && rule.includes("skip asking"), "Must only ask once on first-time automation setup");
+    assert.ok(rule.includes("proceed") && rule.includes("user-modified"), "Must enforce plan-before-amend and user-modified tagging");
   });
 });
