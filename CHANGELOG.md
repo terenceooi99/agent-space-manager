@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.6] - 2026-12-24
+
+### Added / Changed / Fixed
+- **Copy Prompt V1.9 & Persistent Rule (`page/app.js`, `page/index.html`, `.agents/rules/components-storage-upstream-rule.md`)**: Added explicit **No Auto-Bridge or Auto-Enable Without Permission** rules prohibiting AI agents from automatically creating IDE directory junctions/symlinks/config entries or enabling newly installed components without explicit user permission or Magpie activation.
+- **Marketplace Plugin Icon (`package.json`, `README.md`, `README.zh-CN.md`)**: Updated `magpie.icon` to the raw GitHub URL for `page/icon.svg` and added the plugin icon header to both English and Chinese README introduction pages.
+
+---
+
 ## [1.0.5] - 2026-11-27
 
 ### Fixed / Changed

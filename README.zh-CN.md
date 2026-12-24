@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/terenceooi99/agent-space-manager/master/page/icon.svg" alt="Agent Space Manager" width="64" height="64">
+</p>
+
 # 智能中间件与 Agent Space Manager
 
 **面向 [Magpie](https://usemagpie.ai) 的通用多 IDE 与多 Agent 组件编排器，内置基于意图的动态工具网关**。
