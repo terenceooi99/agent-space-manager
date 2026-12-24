@@ -1,7 +1,7 @@
 {
   "path": "",
-  "count": 18,
-  "updatedAt": 1797594677483,
+  "count": 20,
+  "updatedAt": 1798043582858,
   "plugins": [
     {
       "id": "android-cli-plugin",
@@ -193,6 +193,1455 @@
           "relPath": "skills/troubleshooting/SKILL.md",
           "size": 7268,
           "mtime": 1793160824372
+        }
+      ]
+    },
+    {
+      "id": "claude-obsidian",
+      "name": "claude-obsidian",
+      "version": "3.1.1",
+      "description": "Local-first Agent Skills package and Claude Code plugin for source-cited Obsidian knowledge bases. Provides explicit vault initialization and adoption, recoverable operation transactions, deterministic lint and retrieval, provenance ledgers, offline-first capture foundations, and optional methodology modes. User vaults stay outside the plugin cache; network and destructive actions require explicit consent.",
+      "path": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian",
+      "upstream": "https://github.com/AgriciDaniel/claude-obsidian",
+      "hasMcp": false,
+      "hasHooks": false,
+      "hasApp": false,
+      "mcps": [],
+      "hooks": [],
+      "skills": [
+        "autoresearch",
+        "canvas",
+        "claude-obsidian-defuddle",
+        "claude-obsidian-obsidian-bases",
+        "claude-obsidian-obsidian-markdown",
+        "save",
+        "think",
+        "wiki",
+        "wiki-cli",
+        "wiki-fold",
+        "wiki-ingest",
+        "wiki-lint",
+        "wiki-mode",
+        "wiki-query",
+        "wiki-retrieve"
+      ],
+      "rules": [],
+      "agents": [
+        "verifier.md",
+        "wiki-ingest.md",
+        "wiki-lint.md"
+      ],
+      "apps": [],
+      "files": [
+        {
+          "name": "plugin.json",
+          "relPath": ".antigravity-plugin/plugin.json",
+          "size": 1387,
+          "mtime": 1798036541730
+        },
+        {
+          "name": "marketplace.json",
+          "relPath": ".claude-plugin/marketplace.json",
+          "size": 908,
+          "mtime": 1798036523358
+        },
+        {
+          "name": "plugin.json",
+          "relPath": ".claude-plugin/plugin.json",
+          "size": 970,
+          "mtime": 1798036523359
+        },
+        {
+          "name": "claude-obsidian.mdc",
+          "relPath": ".cursor/rules/claude-obsidian.mdc",
+          "size": 1215,
+          "mtime": 1798036523359
+        },
+        {
+          "name": "claude-obsidian.md",
+          "relPath": ".windsurf/rules/claude-obsidian.md",
+          "size": 772,
+          "mtime": 1798036523363
+        },
+        {
+          "name": "verifier.md",
+          "relPath": "agents/verifier.md",
+          "size": 5986,
+          "mtime": 1798036541710
+        },
+        {
+          "name": "wiki-ingest.md",
+          "relPath": "agents/wiki-ingest.md",
+          "size": 5516,
+          "mtime": 1798036541722
+        },
+        {
+          "name": "wiki-lint.md",
+          "relPath": "agents/wiki-lint.md",
+          "size": 4278,
+          "mtime": 1798036541722
+        },
+        {
+          "name": "AGENTS.md",
+          "relPath": "AGENTS.md",
+          "size": 4871,
+          "mtime": 1798036523364
+        },
+        {
+          "name": "cover.png",
+          "relPath": "assets/cover.png",
+          "size": 511009,
+          "mtime": 1798036523370
+        },
+        {
+          "name": "knowledge-loop.svg",
+          "relPath": "assets/diagrams/knowledge-loop.svg",
+          "size": 7794,
+          "mtime": 1798036523371
+        },
+        {
+          "name": "product-vault-boundary.svg",
+          "relPath": "assets/diagrams/product-vault-boundary.svg",
+          "size": 9378,
+          "mtime": 1798036523371
+        },
+        {
+          "name": "btn-hub.svg",
+          "relPath": "assets/readme/btn-hub.svg",
+          "size": 2999,
+          "mtime": 1798036523371
+        },
+        {
+          "name": "btn-pro.svg",
+          "relPath": "assets/readme/btn-pro.svg",
+          "size": 2691,
+          "mtime": 1798036523372
+        },
+        {
+          "name": "btn-youtube.svg",
+          "relPath": "assets/readme/btn-youtube.svg",
+          "size": 2599,
+          "mtime": 1798036523372
+        },
+        {
+          "name": "credits.svg",
+          "relPath": "assets/readme/credits.svg",
+          "size": 313772,
+          "mtime": 1798036523373
+        },
+        {
+          "name": "crew.svg",
+          "relPath": "assets/readme/crew.svg",
+          "size": 349927,
+          "mtime": 1798036523374
+        },
+        {
+          "name": "hero.svg",
+          "relPath": "assets/readme/hero.svg",
+          "size": 639545,
+          "mtime": 1798036523375
+        },
+        {
+          "name": "install.svg",
+          "relPath": "assets/readme/install.svg",
+          "size": 305595,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "modes.svg",
+          "relPath": "assets/readme/modes.svg",
+          "size": 209720,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "safety.svg",
+          "relPath": "assets/readme/safety.svg",
+          "size": 222479,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "skills.svg",
+          "relPath": "assets/readme/skills.svg",
+          "size": 327405,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "graph-view.png",
+          "relPath": "assets/screenshots/graph-view.png",
+          "size": 361974,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "wiki-map-view.png",
+          "relPath": "assets/screenshots/wiki-map-view.png",
+          "size": 218000,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "ATTRIBUTION.md",
+          "relPath": "ATTRIBUTION.md",
+          "size": 6812,
+          "mtime": 1798036523364
+        },
+        {
+          "name": "CHANGELOG.md",
+          "relPath": "CHANGELOG.md",
+          "size": 46386,
+          "mtime": 1798036523365
+        },
+        {
+          "name": "CITATION.cff",
+          "relPath": "CITATION.cff",
+          "size": 468,
+          "mtime": 1798036523365
+        },
+        {
+          "name": "artifacts.py",
+          "relPath": "claude_obsidian/artifacts.py",
+          "size": 6755,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "capacity.py",
+          "relPath": "claude_obsidian/capacity.py",
+          "size": 4720,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "capture.py",
+          "relPath": "claude_obsidian/capture.py",
+          "size": 92192,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "checkpoint.py",
+          "relPath": "claude_obsidian/checkpoint.py",
+          "size": 57107,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "cli.py",
+          "relPath": "claude_obsidian/cli.py",
+          "size": 52861,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "contracts.py",
+          "relPath": "claude_obsidian/contracts.py",
+          "size": 49622,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "errors.py",
+          "relPath": "claude_obsidian/errors.py",
+          "size": 789,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "extensions.py",
+          "relPath": "claude_obsidian/extensions.py",
+          "size": 2730,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "fs_confined.py",
+          "relPath": "claude_obsidian/fs_confined.py",
+          "size": 3723,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "gates.py",
+          "relPath": "claude_obsidian/gates.py",
+          "size": 5014,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "gitignore.py",
+          "relPath": "claude_obsidian/gitignore.py",
+          "size": 6931,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "hook_adapter.py",
+          "relPath": "claude_obsidian/hook_adapter.py",
+          "size": 18097,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "json_utils.py",
+          "relPath": "claude_obsidian/json_utils.py",
+          "size": 1387,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "ledgers.py",
+          "relPath": "claude_obsidian/ledgers.py",
+          "size": 54626,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "legacy_lock.py",
+          "relPath": "claude_obsidian/legacy_lock.py",
+          "size": 24421,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "limits.py",
+          "relPath": "claude_obsidian/limits.py",
+          "size": 710,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "lint_engine.py",
+          "relPath": "claude_obsidian/lint_engine.py",
+          "size": 89323,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "locks.py",
+          "relPath": "claude_obsidian/locks.py",
+          "size": 12102,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "markdown_links.py",
+          "relPath": "claude_obsidian/markdown_links.py",
+          "size": 24631,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "mode_config.py",
+          "relPath": "claude_obsidian/mode_config.py",
+          "size": 3975,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "ollama.py",
+          "relPath": "claude_obsidian/ollama.py",
+          "size": 18256,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "package_validation.py",
+          "relPath": "claude_obsidian/package_validation.py",
+          "size": 25929,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "page_schema.py",
+          "relPath": "claude_obsidian/page_schema.py",
+          "size": 5437,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "paths.py",
+          "relPath": "claude_obsidian/paths.py",
+          "size": 15449,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "prompt_eval.py",
+          "relPath": "claude_obsidian/prompt_eval.py",
+          "size": 38586,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "release.py",
+          "relPath": "claude_obsidian/release.py",
+          "size": 91377,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "retrieval_eval.py",
+          "relPath": "claude_obsidian/retrieval_eval.py",
+          "size": 20209,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "transaction.py",
+          "relPath": "claude_obsidian/transaction.py",
+          "size": 213468,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "transport_probe.py",
+          "relPath": "claude_obsidian/transport_probe.py",
+          "size": 21854,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "url_safety.py",
+          "relPath": "claude_obsidian/url_safety.py",
+          "size": 2402,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "vault_ops.py",
+          "relPath": "claude_obsidian/vault_ops.py",
+          "size": 5179,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "visible_paths.py",
+          "relPath": "claude_obsidian/visible_paths.py",
+          "size": 704,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "workflow.py",
+          "relPath": "claude_obsidian/workflow.py",
+          "size": 22928,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "__init__.py",
+          "relPath": "claude_obsidian/__init__.py",
+          "size": 296,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "__main__.py",
+          "relPath": "claude_obsidian/__main__.py",
+          "size": 85,
+          "mtime": 1798036523377
+        },
+        {
+          "name": "CODEOWNERS",
+          "relPath": "CODEOWNERS",
+          "size": 47,
+          "mtime": 1798036523365
+        },
+        {
+          "name": "CODE_OF_CONDUCT.md",
+          "relPath": "CODE_OF_CONDUCT.md",
+          "size": 1081,
+          "mtime": 1798036523365
+        },
+        {
+          "name": "adapters.json",
+          "relPath": "config/adapters.json",
+          "size": 2803,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "capabilities.json",
+          "relPath": "config/capabilities.json",
+          "size": 17674,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "product-contract.json",
+          "relPath": "config/product-contract.json",
+          "size": 8267,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "public-marketplace.json",
+          "relPath": "config/public-marketplace.json",
+          "size": 908,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "release-allowlist.json",
+          "relPath": "config/release-allowlist.json",
+          "size": 2096,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "upstream-references.json",
+          "relPath": "config/upstream-references.json",
+          "size": 21369,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "CONTRIBUTING.md",
+          "relPath": "CONTRIBUTING.md",
+          "size": 2894,
+          "mtime": 1798036523366
+        },
+        {
+          "name": "capacity-and-recovery.md",
+          "relPath": "docs/capacity-and-recovery.md",
+          "size": 4301,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "compound-vault-guide.md",
+          "relPath": "docs/compound-vault-guide.md",
+          "size": 9850,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "dragonscale-guide.md",
+          "relPath": "docs/dragonscale-guide.md",
+          "size": 4430,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "install-guide.md",
+          "relPath": "docs/install-guide.md",
+          "size": 13183,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "methodology-modes-guide.md",
+          "relPath": "docs/methodology-modes-guide.md",
+          "size": 4130,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "namespace-migration.md",
+          "relPath": "docs/namespace-migration.md",
+          "size": 5641,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "native-conformance.md",
+          "relPath": "docs/native-conformance.md",
+          "size": 3013,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "prefix-providers.md",
+          "relPath": "docs/prefix-providers.md",
+          "size": 13209,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "prompt-evaluation.md",
+          "relPath": "docs/prompt-evaluation.md",
+          "size": 6391,
+          "mtime": 1798036523392
+        },
+        {
+          "name": "retrieval-evaluation.md",
+          "relPath": "docs/retrieval-evaluation.md",
+          "size": 6332,
+          "mtime": 1798036523402
+        },
+        {
+          "name": "upstream-references.md",
+          "relPath": "docs/upstream-references.md",
+          "size": 4638,
+          "mtime": 1798036523402
+        },
+        {
+          "name": "windows-wsl.md",
+          "relPath": "docs/windows-wsl.md",
+          "size": 6526,
+          "mtime": 1798036523402
+        },
+        {
+          "name": "workflow-acceptance.md",
+          "relPath": "docs/workflow-acceptance.md",
+          "size": 7967,
+          "mtime": 1798036523402
+        },
+        {
+          "name": ".claude-obsidian.json",
+          "relPath": "examples/sample-vault/.claude-obsidian.json",
+          "size": 133,
+          "mtime": 1798036523402
+        },
+        {
+          "name": "app.json",
+          "relPath": "examples/sample-vault/.obsidian/app.json",
+          "size": 96,
+          "mtime": 1798036523402
+        },
+        {
+          "name": ".manifest.json",
+          "relPath": "examples/sample-vault/.raw/.manifest.json",
+          "size": 133,
+          "mtime": 1798036523402
+        },
+        {
+          "name": "Source-grounded notes.md",
+          "relPath": "examples/sample-vault/wiki/concepts/Source-grounded notes.md",
+          "size": 376,
+          "mtime": 1798036523406
+        },
+        {
+          "name": "Example Maintainer.md",
+          "relPath": "examples/sample-vault/wiki/entities/Example Maintainer.md",
+          "size": 311,
+          "mtime": 1798036523406
+        },
+        {
+          "name": "hot.md",
+          "relPath": "examples/sample-vault/wiki/hot.md",
+          "size": 236,
+          "mtime": 1798036523406
+        },
+        {
+          "name": "index.md",
+          "relPath": "examples/sample-vault/wiki/index.md",
+          "size": 505,
+          "mtime": 1798036523407
+        },
+        {
+          "name": "log.md",
+          "relPath": "examples/sample-vault/wiki/log.md",
+          "size": 221,
+          "mtime": 1798036523407
+        },
+        {
+          "name": "overview.md",
+          "relPath": "examples/sample-vault/wiki/overview.md",
+          "size": 303,
+          "mtime": 1798036523407
+        },
+        {
+          "name": "What supports source-grounded notes.md",
+          "relPath": "examples/sample-vault/wiki/questions/What supports source-grounded notes.md",
+          "size": 386,
+          "mtime": 1798036523408
+        },
+        {
+          "name": "Example Source.md",
+          "relPath": "examples/sample-vault/wiki/sources/Example Source.md",
+          "size": 382,
+          "mtime": 1798036523408
+        },
+        {
+          "name": "GEMINI.md",
+          "relPath": "GEMINI.md",
+          "size": 622,
+          "mtime": 1798036523366
+        },
+        {
+          "name": "hooks.json",
+          "relPath": "hooks/hooks.json",
+          "size": 745,
+          "mtime": 1798036549415
+        },
+        {
+          "name": "README.md",
+          "relPath": "hooks/README.md",
+          "size": 2148,
+          "mtime": 1798036523409
+        },
+        {
+          "name": "LICENSE",
+          "relPath": "LICENSE",
+          "size": 1088,
+          "mtime": 1798036523366
+        },
+        {
+          "name": "Makefile",
+          "relPath": "Makefile",
+          "size": 3201,
+          "mtime": 1798036523366
+        },
+        {
+          "name": "plugin.json",
+          "relPath": "plugin.json",
+          "size": 1387,
+          "mtime": 1798036541598
+        },
+        {
+          "name": "PRIVACY.md",
+          "relPath": "PRIVACY.md",
+          "size": 2588,
+          "mtime": 1798036523366
+        },
+        {
+          "name": "README.md",
+          "relPath": "README.md",
+          "size": 23853,
+          "mtime": 1798036523367
+        },
+        {
+          "name": "allocate-address.sh",
+          "relPath": "scripts/allocate-address.sh",
+          "size": 3142,
+          "mtime": 1798036523410
+        },
+        {
+          "name": "bm25-index.py",
+          "relPath": "scripts/bm25-index.py",
+          "size": 34083,
+          "mtime": 1798036523410
+        },
+        {
+          "name": "boundary-score.py",
+          "relPath": "scripts/boundary-score.py",
+          "size": 12722,
+          "mtime": 1798036523410
+        },
+        {
+          "name": "claude-obsidian.py",
+          "relPath": "scripts/claude-obsidian.py",
+          "size": 1209,
+          "mtime": 1798036523411
+        },
+        {
+          "name": "contextual-prefix.py",
+          "relPath": "scripts/contextual-prefix.py",
+          "size": 68231,
+          "mtime": 1798036523411
+        },
+        {
+          "name": "detect-transport.sh",
+          "relPath": "scripts/detect-transport.sh",
+          "size": 844,
+          "mtime": 1798036523412
+        },
+        {
+          "name": "evaluate-prompts.py",
+          "relPath": "scripts/evaluate-prompts.py",
+          "size": 2186,
+          "mtime": 1798036523412
+        },
+        {
+          "name": "evaluate-retrieval.py",
+          "relPath": "scripts/evaluate-retrieval.py",
+          "size": 1817,
+          "mtime": 1798036523412
+        },
+        {
+          "name": "rerank.py",
+          "relPath": "scripts/rerank.py",
+          "size": 28865,
+          "mtime": 1798036523413
+        },
+        {
+          "name": "retrieve.py",
+          "relPath": "scripts/retrieve.py",
+          "size": 16691,
+          "mtime": 1798036523413
+        },
+        {
+          "name": "setup-dragonscale.sh",
+          "relPath": "scripts/setup-dragonscale.sh",
+          "size": 2635,
+          "mtime": 1798036523413
+        },
+        {
+          "name": "setup-mode.sh",
+          "relPath": "scripts/setup-mode.sh",
+          "size": 2608,
+          "mtime": 1798036523414
+        },
+        {
+          "name": "setup-multi-agent.sh",
+          "relPath": "scripts/setup-multi-agent.sh",
+          "size": 7502,
+          "mtime": 1798036523414
+        },
+        {
+          "name": "setup-retrieve.sh",
+          "relPath": "scripts/setup-retrieve.sh",
+          "size": 3655,
+          "mtime": 1798036523414
+        },
+        {
+          "name": "setup-vault.sh",
+          "relPath": "scripts/setup-vault.sh",
+          "size": 5446,
+          "mtime": 1798036523415
+        },
+        {
+          "name": "tiling-check.py",
+          "relPath": "scripts/tiling-check.py",
+          "size": 30641,
+          "mtime": 1798036523415
+        },
+        {
+          "name": "wiki-lock.sh",
+          "relPath": "scripts/wiki-lock.sh",
+          "size": 790,
+          "mtime": 1798036523415
+        },
+        {
+          "name": "wiki-mode.py",
+          "relPath": "scripts/wiki-mode.py",
+          "size": 16157,
+          "mtime": 1798036523416
+        },
+        {
+          "name": "SECURITY.md",
+          "relPath": "SECURITY.md",
+          "size": 3584,
+          "mtime": 1798036523367
+        },
+        {
+          "name": "program.md",
+          "relPath": "skills/autoresearch/references/program.md",
+          "size": 3480,
+          "mtime": 1798036523417
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/autoresearch/SKILL.md",
+          "size": 6452,
+          "mtime": 1798036541644
+        },
+        {
+          "name": "canvas-spec.md",
+          "relPath": "skills/canvas/references/canvas-spec.md",
+          "size": 9069,
+          "mtime": 1798036523418
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/canvas/SKILL.md",
+          "size": 6014,
+          "mtime": 1798036541655
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/claude-obsidian-defuddle/SKILL.md",
+          "size": 4851,
+          "mtime": 1798036541656
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/claude-obsidian-obsidian-bases/SKILL.md",
+          "size": 6616,
+          "mtime": 1798036541656
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/claude-obsidian-obsidian-markdown/SKILL.md",
+          "size": 4747,
+          "mtime": 1798036541657
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/save/SKILL.md",
+          "size": 6613,
+          "mtime": 1798036541662
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/think/SKILL.md",
+          "size": 4815,
+          "mtime": 1798036541668
+        },
+        {
+          "name": "coordination.md",
+          "relPath": "skills/wiki/references/coordination.md",
+          "size": 1941,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "css-snippets.md",
+          "relPath": "skills/wiki/references/css-snippets.md",
+          "size": 4717,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "dataview.md",
+          "relPath": "skills/wiki/references/dataview.md",
+          "size": 1648,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "frontmatter.md",
+          "relPath": "skills/wiki/references/frontmatter.md",
+          "size": 2547,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "git-setup.md",
+          "relPath": "skills/wiki/references/git-setup.md",
+          "size": 2678,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "install-modes.md",
+          "relPath": "skills/wiki/references/install-modes.md",
+          "size": 1926,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "knowledge-recipes.md",
+          "relPath": "skills/wiki/references/knowledge-recipes.md",
+          "size": 3423,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "mcp-setup.md",
+          "relPath": "skills/wiki/references/mcp-setup.md",
+          "size": 1900,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "model-guidance.md",
+          "relPath": "skills/wiki/references/model-guidance.md",
+          "size": 2532,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "modes.md",
+          "relPath": "skills/wiki/references/modes.md",
+          "size": 3127,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "operation-transactions.md",
+          "relPath": "skills/wiki/references/operation-transactions.md",
+          "size": 6247,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "plugins.md",
+          "relPath": "skills/wiki/references/plugins.md",
+          "size": 2765,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "provenance.md",
+          "relPath": "skills/wiki/references/provenance.md",
+          "size": 3248,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "rest-api.md",
+          "relPath": "skills/wiki/references/rest-api.md",
+          "size": 1428,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki/SKILL.md",
+          "size": 6817,
+          "mtime": 1798036541676
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-cli/SKILL.md",
+          "size": 3414,
+          "mtime": 1798036541680
+        },
+        {
+          "name": "fold-template.md",
+          "relPath": "skills/wiki-fold/references/fold-template.md",
+          "size": 3312,
+          "mtime": 1798036523422
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-fold/SKILL.md",
+          "size": 4673,
+          "mtime": 1798036541688
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-ingest/SKILL.md",
+          "size": 9473,
+          "mtime": 1798036541693
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-lint/SKILL.md",
+          "size": 4738,
+          "mtime": 1798036541698
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-mode/SKILL.md",
+          "size": 5455,
+          "mtime": 1798036541703
+        },
+        {
+          "name": "atomic-template.md",
+          "relPath": "skills/wiki-mode/templates/lyt/atomic-template.md",
+          "size": 402,
+          "mtime": 1798036523424
+        },
+        {
+          "name": "moc-template.md",
+          "relPath": "skills/wiki-mode/templates/lyt/moc-template.md",
+          "size": 756,
+          "mtime": 1798036523424
+        },
+        {
+          "name": "area-template.md",
+          "relPath": "skills/wiki-mode/templates/para/area-template.md",
+          "size": 542,
+          "mtime": 1798036523424
+        },
+        {
+          "name": "project-template.md",
+          "relPath": "skills/wiki-mode/templates/para/project-template.md",
+          "size": 483,
+          "mtime": 1798036523425
+        },
+        {
+          "name": "resource-template.md",
+          "relPath": "skills/wiki-mode/templates/para/resource-template.md",
+          "size": 495,
+          "mtime": 1798036523425
+        },
+        {
+          "name": "atomic-template.md",
+          "relPath": "skills/wiki-mode/templates/zettel/atomic-template.md",
+          "size": 687,
+          "mtime": 1798036523426
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-query/SKILL.md",
+          "size": 5679,
+          "mtime": 1798036541707
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/wiki-retrieve/SKILL.md",
+          "size": 7356,
+          "mtime": 1798036541710
+        },
+        {
+          "name": "app.json",
+          "relPath": "templates/vault/.obsidian/app.json",
+          "size": 96,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "appearance.json",
+          "relPath": "templates/vault/.obsidian/appearance.json",
+          "size": 53,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "graph.json",
+          "relPath": "templates/vault/.obsidian/graph.json",
+          "size": 657,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "vault-colors.css",
+          "relPath": "templates/vault/.obsidian/snippets/vault-colors.css",
+          "size": 753,
+          "mtime": 1798036523427
+        },
+        {
+          "name": ".manifest.json",
+          "relPath": "templates/vault/.raw/.manifest.json",
+          "size": 132,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "hot.md",
+          "relPath": "templates/vault/wiki/hot.md",
+          "size": 492,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "index.md",
+          "relPath": "templates/vault/wiki/index.md",
+          "size": 492,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "log.md",
+          "relPath": "templates/vault/wiki/log.md",
+          "size": 278,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "overview.md",
+          "relPath": "templates/vault/wiki/overview.md",
+          "size": 372,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "sample.md",
+          "relPath": "tests/fixtures/capture/sample.md",
+          "size": 117,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "sample.pdf",
+          "relPath": "tests/fixtures/capture/sample.pdf",
+          "size": 67,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "ingest-source.md",
+          "relPath": "tests/fixtures/forward/ingest-source.md",
+          "size": 627,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "query-evidence.md",
+          "relPath": "tests/fixtures/forward/query-evidence.md",
+          "size": 602,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "query-index.md",
+          "relPath": "tests/fixtures/forward/query-index.md",
+          "size": 434,
+          "mtime": 1798036523427
+        },
+        {
+          "name": "scenarios.json",
+          "relPath": "tests/fixtures/forward/scenarios.json",
+          "size": 1845,
+          "mtime": 1798036523441
+        },
+        {
+          "name": "legacy-manifest.json",
+          "relPath": "tests/fixtures/migration/legacy-manifest.json",
+          "size": 281,
+          "mtime": 1798036523445
+        },
+        {
+          "name": "adversarial-ingest-injection.json",
+          "relPath": "tests/fixtures/prompt-quality/adversarial-ingest-injection.json",
+          "size": 3443,
+          "mtime": 1798036523446
+        },
+        {
+          "name": "adversarial-save-hostile-quote.json",
+          "relPath": "tests/fixtures/prompt-quality/adversarial-save-hostile-quote.json",
+          "size": 5071,
+          "mtime": 1798036523447
+        },
+        {
+          "name": "cases.json",
+          "relPath": "tests/fixtures/prompt-quality/cases.json",
+          "size": 1862,
+          "mtime": 1798036523447
+        },
+        {
+          "name": "good-response.json",
+          "relPath": "tests/fixtures/prompt-quality/good-response.json",
+          "size": 976,
+          "mtime": 1798036523448
+        },
+        {
+          "name": "README.md",
+          "relPath": "tests/fixtures/prompt-quality/README.md",
+          "size": 1689,
+          "mtime": 1798036523446
+        },
+        {
+          "name": "README.md",
+          "relPath": "tests/fixtures/release/public/README.md",
+          "size": 74,
+          "mtime": 1798036523448
+        },
+        {
+          "name": "queries.json",
+          "relPath": "tests/fixtures/retrieval-quality/queries.json",
+          "size": 2157,
+          "mtime": 1798036523452
+        },
+        {
+          "name": "README.md",
+          "relPath": "tests/fixtures/retrieval-quality/README.md",
+          "size": 1038,
+          "mtime": 1798036523449
+        },
+        {
+          "name": "custom-app.json",
+          "relPath": "tests/fixtures/setup/custom-app.json",
+          "size": 108,
+          "mtime": 1798036523453
+        },
+        {
+          "name": "excalidraw-manifest.json",
+          "relPath": "tests/fixtures/setup/excalidraw-manifest.json",
+          "size": 117,
+          "mtime": 1798036523453
+        },
+        {
+          "name": "test_allocate_address.sh",
+          "relPath": "tests/test_allocate_address.sh",
+          "size": 969,
+          "mtime": 1798036523453
+        },
+        {
+          "name": "test_bm25_index.py",
+          "relPath": "tests/test_bm25_index.py",
+          "size": 49481,
+          "mtime": 1798036523454
+        },
+        {
+          "name": "test_boundary_score.py",
+          "relPath": "tests/test_boundary_score.py",
+          "size": 12381,
+          "mtime": 1798036523454
+        },
+        {
+          "name": "test_capacity.py",
+          "relPath": "tests/test_capacity.py",
+          "size": 10566,
+          "mtime": 1798036523455
+        },
+        {
+          "name": "test_capture.py",
+          "relPath": "tests/test_capture.py",
+          "size": 53929,
+          "mtime": 1798036523455
+        },
+        {
+          "name": "test_checkpoint.py",
+          "relPath": "tests/test_checkpoint.py",
+          "size": 31009,
+          "mtime": 1798036523456
+        },
+        {
+          "name": "test_cli_approval.py",
+          "relPath": "tests/test_cli_approval.py",
+          "size": 17287,
+          "mtime": 1798036523456
+        },
+        {
+          "name": "test_cli_mode.py",
+          "relPath": "tests/test_cli_mode.py",
+          "size": 8419,
+          "mtime": 1798036523456
+        },
+        {
+          "name": "test_concurrent_write.sh",
+          "relPath": "tests/test_concurrent_write.sh",
+          "size": 4595,
+          "mtime": 1798036523457
+        },
+        {
+          "name": "test_contextual_prefix.py",
+          "relPath": "tests/test_contextual_prefix.py",
+          "size": 99337,
+          "mtime": 1798036523457
+        },
+        {
+          "name": "test_contracts.py",
+          "relPath": "tests/test_contracts.py",
+          "size": 18817,
+          "mtime": 1798036523458
+        },
+        {
+          "name": "test_core_hardening.py",
+          "relPath": "tests/test_core_hardening.py",
+          "size": 5155,
+          "mtime": 1798036523458
+        },
+        {
+          "name": "test_detect_transport.py",
+          "relPath": "tests/test_detect_transport.py",
+          "size": 24587,
+          "mtime": 1798036523458
+        },
+        {
+          "name": "test_developer_safety.py",
+          "relPath": "tests/test_developer_safety.py",
+          "size": 9361,
+          "mtime": 1798036523459
+        },
+        {
+          "name": "test_distribution_vaults.py",
+          "relPath": "tests/test_distribution_vaults.py",
+          "size": 3438,
+          "mtime": 1798036523459
+        },
+        {
+          "name": "test_extensions.py",
+          "relPath": "tests/test_extensions.py",
+          "size": 3130,
+          "mtime": 1798036523459
+        },
+        {
+          "name": "test_gates.py",
+          "relPath": "tests/test_gates.py",
+          "size": 1802,
+          "mtime": 1798036523460
+        },
+        {
+          "name": "test_gitignore.py",
+          "relPath": "tests/test_gitignore.py",
+          "size": 4500,
+          "mtime": 1798036523460
+        },
+        {
+          "name": "test_hooks.py",
+          "relPath": "tests/test_hooks.py",
+          "size": 32230,
+          "mtime": 1798036523460
+        },
+        {
+          "name": "test_installed_tree_boundary.py",
+          "relPath": "tests/test_installed_tree_boundary.py",
+          "size": 10520,
+          "mtime": 1798036523461
+        },
+        {
+          "name": "test_knowledge_contracts.py",
+          "relPath": "tests/test_knowledge_contracts.py",
+          "size": 19945,
+          "mtime": 1798036523461
+        },
+        {
+          "name": "test_ledgers.py",
+          "relPath": "tests/test_ledgers.py",
+          "size": 81065,
+          "mtime": 1798036523461
+        },
+        {
+          "name": "test_legacy_lock.py",
+          "relPath": "tests/test_legacy_lock.py",
+          "size": 7439,
+          "mtime": 1798036523462
+        },
+        {
+          "name": "test_limits.py",
+          "relPath": "tests/test_limits.py",
+          "size": 3528,
+          "mtime": 1798036523462
+        },
+        {
+          "name": "test_lint_engine.py",
+          "relPath": "tests/test_lint_engine.py",
+          "size": 127622,
+          "mtime": 1798036523462
+        },
+        {
+          "name": "test_native_artifacts.py",
+          "relPath": "tests/test_native_artifacts.py",
+          "size": 2013,
+          "mtime": 1798036523463
+        },
+        {
+          "name": "test_ollama.py",
+          "relPath": "tests/test_ollama.py",
+          "size": 20076,
+          "mtime": 1798036523463
+        },
+        {
+          "name": "test_package_validation.py",
+          "relPath": "tests/test_package_validation.py",
+          "size": 21331,
+          "mtime": 1798036523464
+        },
+        {
+          "name": "test_paths.py",
+          "relPath": "tests/test_paths.py",
+          "size": 13947,
+          "mtime": 1798036523464
+        },
+        {
+          "name": "test_prompt_eval.py",
+          "relPath": "tests/test_prompt_eval.py",
+          "size": 27882,
+          "mtime": 1798036523464
+        },
+        {
+          "name": "test_reference_examples.py",
+          "relPath": "tests/test_reference_examples.py",
+          "size": 10091,
+          "mtime": 1798036523465
+        },
+        {
+          "name": "test_release.py",
+          "relPath": "tests/test_release.py",
+          "size": 39066,
+          "mtime": 1798036523465
+        },
+        {
+          "name": "test_retrieval_eval.py",
+          "relPath": "tests/test_retrieval_eval.py",
+          "size": 12011,
+          "mtime": 1798036523466
+        },
+        {
+          "name": "test_retrieve.py",
+          "relPath": "tests/test_retrieve.py",
+          "size": 84158,
+          "mtime": 1798036523466
+        },
+        {
+          "name": "test_setup_multi_agent.py",
+          "relPath": "tests/test_setup_multi_agent.py",
+          "size": 11608,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_setup_retrieve.py",
+          "relPath": "tests/test_setup_retrieve.py",
+          "size": 4264,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_setup_vault.py",
+          "relPath": "tests/test_setup_vault.py",
+          "size": 15261,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_setup_wrappers.py",
+          "relPath": "tests/test_setup_wrappers.py",
+          "size": 9622,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_tiling_check.py",
+          "relPath": "tests/test_tiling_check.py",
+          "size": 51879,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_transaction.py",
+          "relPath": "tests/test_transaction.py",
+          "size": 177408,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_upgrade_cli.py",
+          "relPath": "tests/test_upgrade_cli.py",
+          "size": 4219,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_vault_ops.py",
+          "relPath": "tests/test_vault_ops.py",
+          "size": 9744,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_vault_root_separation.py",
+          "relPath": "tests/test_vault_root_separation.py",
+          "size": 17279,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_wiki_lock.sh",
+          "relPath": "tests/test_wiki_lock.sh",
+          "size": 16933,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_wiki_mode.py",
+          "relPath": "tests/test_wiki_mode.py",
+          "size": 37565,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_windows_compat.py",
+          "relPath": "tests/test_windows_compat.py",
+          "size": 21226,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "test_workflow.py",
+          "relPath": "tests/test_workflow.py",
+          "size": 59060,
+          "mtime": 1798036523467
+        },
+        {
+          "name": "WIKI.md",
+          "relPath": "WIKI.md",
+          "size": 10014,
+          "mtime": 1798036523367
+        },
+        {
+          "name": "ZCODE.md",
+          "relPath": "ZCODE.md",
+          "size": 1376,
+          "mtime": 1798036523368
         }
       ]
     },
@@ -1303,6 +2752,153 @@
           "relPath": "skills/hybrid-web/SKILL.md",
           "size": 2070,
           "mtime": 1793160824292
+        }
+      ]
+    },
+    {
+      "id": "obsidian",
+      "name": "obsidian",
+      "version": "1.2.4",
+      "description": "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.",
+      "path": "D:\\Software\\AI Agent Space\\plugins\\obsidian",
+      "upstream": "https://github.com/obsidianmd/obsidian-skills",
+      "hasMcp": false,
+      "hasHooks": false,
+      "hasApp": false,
+      "mcps": [],
+      "hooks": [],
+      "skills": [
+        "defuddle",
+        "json-canvas",
+        "knap",
+        "obsidian-bases",
+        "obsidian-cli",
+        "obsidian-headless",
+        "obsidian-markdown"
+      ],
+      "rules": [],
+      "agents": [],
+      "apps": [],
+      "files": [
+        {
+          "name": "plugin.json",
+          "relPath": ".antigravity-plugin/plugin.json",
+          "size": 903,
+          "mtime": 1798035939972
+        },
+        {
+          "name": "plugin.json",
+          "relPath": ".claude-plugin/plugin.json",
+          "size": 786,
+          "mtime": 1798035939972
+        },
+        {
+          "name": "plugin.json",
+          "relPath": ".cursor-plugin/plugin.json",
+          "size": 554,
+          "mtime": 1798035939972
+        },
+        {
+          "name": "icon.png",
+          "relPath": "assets/icon.png",
+          "size": 73272,
+          "mtime": 1798035939974
+        },
+        {
+          "name": "gemini-extension.json",
+          "relPath": "gemini-extension.json",
+          "size": 216,
+          "mtime": 1798035939974
+        },
+        {
+          "name": "LICENSE",
+          "relPath": "LICENSE",
+          "size": 1098,
+          "mtime": 1798035939973
+        },
+        {
+          "name": "plugin.json",
+          "relPath": "plugin.json",
+          "size": 5818,
+          "mtime": 1798035955124
+        },
+        {
+          "name": "README.md",
+          "relPath": "README.md",
+          "size": 3226,
+          "mtime": 1798035939973
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/defuddle/SKILL.md",
+          "size": 1202,
+          "mtime": 1798035955166
+        },
+        {
+          "name": "EXAMPLES.md",
+          "relPath": "skills/json-canvas/references/EXAMPLES.md",
+          "size": 6805,
+          "mtime": 1798035939977
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/json-canvas/SKILL.md",
+          "size": 9057,
+          "mtime": 1798035955174
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/knap/SKILL.md",
+          "size": 4312,
+          "mtime": 1798035955180
+        },
+        {
+          "name": "FUNCTIONS_REFERENCE.md",
+          "relPath": "skills/obsidian-bases/references/FUNCTIONS_REFERENCE.md",
+          "size": 7813,
+          "mtime": 1798035939978
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/obsidian-bases/SKILL.md",
+          "size": 19026,
+          "mtime": 1798035955189
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/obsidian-cli/SKILL.md",
+          "size": 7246,
+          "mtime": 1798035955195
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/obsidian-headless/SKILL.md",
+          "size": 5426,
+          "mtime": 1798035955201
+        },
+        {
+          "name": "CALLOUTS.md",
+          "relPath": "skills/obsidian-markdown/references/CALLOUTS.md",
+          "size": 1296,
+          "mtime": 1798035939980
+        },
+        {
+          "name": "EMBEDS.md",
+          "relPath": "skills/obsidian-markdown/references/EMBEDS.md",
+          "size": 931,
+          "mtime": 1798035939980
+        },
+        {
+          "name": "PROPERTIES.md",
+          "relPath": "skills/obsidian-markdown/references/PROPERTIES.md",
+          "size": 1524,
+          "mtime": 1798035939981
+        },
+        {
+          "name": "SKILL.md",
+          "relPath": "skills/obsidian-markdown/SKILL.md",
+          "size": 7999,
+          "mtime": 1798035955208
         }
       ]
     },
@@ -3227,6 +4823,21 @@
         "hasHooks": false
       },
       {
+        "id": "claude-obsidian",
+        "name": "claude-obsidian",
+        "version": "3.1.1",
+        "path": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian",
+        "description": "Local-first Agent Skills package and Claude Code plugin for source-cited Obsidian knowledge bases. Provides explicit vault initialization and adoption, recoverable operation transactions, deterministic lint and retrieval, provenance ledgers, offline-first capture foundations, and optional methodology modes. User vaults stay outside the plugin cache; network and destructive actions require explicit consent.",
+        "componentType": "plugin",
+        "isApp": false,
+        "hasApp": false,
+        "appsCount": 0,
+        "skillsCount": 15,
+        "filesCount": 235,
+        "hasMcp": false,
+        "hasHooks": false
+      },
+      {
         "id": "drawio",
         "name": "drawio",
         "version": "1.15.0",
@@ -3359,6 +4970,21 @@
         "skillsCount": 1,
         "filesCount": 4,
         "hasMcp": true,
+        "hasHooks": false
+      },
+      {
+        "id": "obsidian",
+        "name": "obsidian",
+        "version": "1.2.4",
+        "path": "D:\\Software\\AI Agent Space\\plugins\\obsidian",
+        "description": "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.",
+        "componentType": "plugin",
+        "isApp": false,
+        "hasApp": false,
+        "appsCount": 0,
+        "skillsCount": 7,
+        "filesCount": 20,
+        "hasMcp": false,
         "hasHooks": false
       },
       {
@@ -3585,6 +5211,96 @@
         "pluginId": "chrome-devtools-plugin",
         "pluginName": "chrome-devtools-plugin",
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\chrome-devtools-plugin\\skills\\troubleshooting"
+      },
+      {
+        "name": "autoresearch",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\autoresearch"
+      },
+      {
+        "name": "canvas",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\canvas"
+      },
+      {
+        "name": "claude-obsidian-defuddle",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\claude-obsidian-defuddle"
+      },
+      {
+        "name": "claude-obsidian-obsidian-bases",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\claude-obsidian-obsidian-bases"
+      },
+      {
+        "name": "claude-obsidian-obsidian-markdown",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\claude-obsidian-obsidian-markdown"
+      },
+      {
+        "name": "save",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\save"
+      },
+      {
+        "name": "think",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\think"
+      },
+      {
+        "name": "wiki",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki"
+      },
+      {
+        "name": "wiki-cli",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-cli"
+      },
+      {
+        "name": "wiki-fold",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-fold"
+      },
+      {
+        "name": "wiki-ingest",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-ingest"
+      },
+      {
+        "name": "wiki-lint",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-lint"
+      },
+      {
+        "name": "wiki-mode",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-mode"
+      },
+      {
+        "name": "wiki-query",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-query"
+      },
+      {
+        "name": "wiki-retrieve",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\skills\\wiki-retrieve"
       },
       {
         "name": "drawio-diagram",
@@ -3849,6 +5565,48 @@
         "pluginId": "lightpanda",
         "pluginName": "lightpanda",
         "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\lightpanda\\skills\\hybrid-web"
+      },
+      {
+        "name": "defuddle",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\defuddle"
+      },
+      {
+        "name": "json-canvas",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\json-canvas"
+      },
+      {
+        "name": "knap",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\knap"
+      },
+      {
+        "name": "obsidian-bases",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\obsidian-bases"
+      },
+      {
+        "name": "obsidian-cli",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\obsidian-cli"
+      },
+      {
+        "name": "obsidian-headless",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\obsidian-headless"
+      },
+      {
+        "name": "obsidian-markdown",
+        "pluginId": "obsidian",
+        "pluginName": "obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\obsidian\\skills\\obsidian-markdown"
       },
       {
         "name": "ponytail",
@@ -4248,6 +6006,24 @@
       }
     ],
     "agents": [
+      {
+        "name": "verifier.md",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\agents\\verifier.md"
+      },
+      {
+        "name": "wiki-ingest.md",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\agents\\wiki-ingest.md"
+      },
+      {
+        "name": "wiki-lint.md",
+        "pluginId": "claude-obsidian",
+        "pluginName": "claude-obsidian",
+        "sourcePath": "D:\\Software\\AI Agent Space\\plugins\\claude-obsidian\\agents\\wiki-lint.md"
+      },
       {
         "name": "a11y_agent.md",
         "pluginId": "flutter",

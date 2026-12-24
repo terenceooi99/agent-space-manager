@@ -1,19 +1,19 @@
 {
   "success": true,
-  "nonce": "1795625166563-esyy9f",
+  "nonce": "1798036747481-6ftw2l",
   "targetId": "antigravity",
   "targetName": "Antigravity (Google)",
   "bridge": {
     "version": "1.0.0",
     "bridgeProtocol": "magpie-asm-v1",
-    "updatedAt": "2026-11-25T16:46:07.928Z",
+    "updatedAt": "2026-12-23T14:39:08.915Z",
     "hubRoot": "D:\\Software\\AI Agent Space",
     "componentCounts": {
-      "plugins": 17,
-      "skills": 118,
-      "mcpServers": 8,
+      "plugins": 20,
+      "skills": 141,
+      "mcpServers": 9,
       "rules": 3,
-      "agents": 1,
+      "agents": 4,
       "hooks": 1,
       "apps": 1
     },
@@ -68,15 +68,25 @@
           "agentType": "antigravity",
           "mode": "bundle",
           "summary": {
-            "plugins": 3,
+            "plugins": 6,
             "skills": 0,
             "rules": 0,
-            "agents": 0,
+            "agents": 3,
             "apps": 1,
             "conflicts": 0
           },
           "conflicts": [],
           "results": [
+            {
+              "plugin": "claude-obsidian",
+              "action": "linked",
+              "success": true
+            },
+            {
+              "plugin": "drawio",
+              "action": "linked",
+              "success": true
+            },
             {
               "plugin": "fastcrw",
               "action": "linked",
@@ -84,6 +94,11 @@
             },
             {
               "plugin": "lightpanda",
+              "action": "linked",
+              "success": true
+            },
+            {
+              "plugin": "obsidian",
               "action": "linked",
               "success": true
             },
@@ -141,15 +156,25 @@
     "agentType": "antigravity",
     "mode": "bundle",
     "summary": {
-      "plugins": 3,
+      "plugins": 6,
       "skills": 0,
       "rules": 0,
-      "agents": 0,
+      "agents": 3,
       "apps": 1,
       "conflicts": 0
     },
     "conflicts": [],
     "results": [
+      {
+        "plugin": "claude-obsidian",
+        "action": "linked",
+        "success": true
+      },
+      {
+        "plugin": "drawio",
+        "action": "linked",
+        "success": true
+      },
       {
         "plugin": "fastcrw",
         "action": "linked",
@@ -157,6 +182,11 @@
       },
       {
         "plugin": "lightpanda",
+        "action": "linked",
+        "success": true
+      },
+      {
+        "plugin": "obsidian",
         "action": "linked",
         "success": true
       },
@@ -172,15 +202,25 @@
     "agentType": "antigravity",
     "mode": "bundle",
     "summary": {
-      "plugins": 3,
+      "plugins": 6,
       "skills": 0,
       "rules": 0,
-      "agents": 0,
+      "agents": 3,
       "apps": 1,
       "conflicts": 0
     },
     "conflicts": [],
     "results": [
+      {
+        "plugin": "claude-obsidian",
+        "action": "linked",
+        "success": true
+      },
+      {
+        "plugin": "drawio",
+        "action": "linked",
+        "success": true
+      },
       {
         "plugin": "fastcrw",
         "action": "linked",
@@ -192,6 +232,11 @@
         "success": true
       },
       {
+        "plugin": "obsidian",
+        "action": "linked",
+        "success": true
+      },
+      {
         "plugin": "ponytail",
         "action": "linked",
         "success": true
@@ -199,5 +244,5 @@
     ]
   },
   "error": null,
-  "timestamp": 1795625167933
+  "timestamp": 1798036748920
 }
