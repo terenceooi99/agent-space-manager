@@ -1,19 +1,19 @@
 {
   "success": true,
-  "nonce": "1798036747481-6ftw2l",
+  "nonce": "1798116595592-snpsb9",
   "targetId": "antigravity",
   "targetName": "Antigravity (Google)",
   "bridge": {
     "version": "1.0.0",
     "bridgeProtocol": "magpie-asm-v1",
-    "updatedAt": "2026-12-23T14:39:08.915Z",
+    "updatedAt": "2026-12-24T12:49:56.930Z",
     "hubRoot": "D:\\Software\\AI Agent Space",
     "componentCounts": {
-      "plugins": 20,
-      "skills": 141,
-      "mcpServers": 9,
-      "rules": 3,
-      "agents": 4,
+      "plugins": 12,
+      "skills": 46,
+      "mcpServers": 5,
+      "rules": 1,
+      "agents": 3,
       "hooks": 1,
       "apps": 1
     },
@@ -68,7 +68,7 @@
           "agentType": "antigravity",
           "mode": "bundle",
           "summary": {
-            "plugins": 6,
+            "plugins": 7,
             "skills": 0,
             "rules": 0,
             "agents": 3,
@@ -104,6 +104,11 @@
             },
             {
               "plugin": "ponytail",
+              "action": "linked",
+              "success": true
+            },
+            {
+              "plugin": "stagehand",
               "action": "linked",
               "success": true
             }
@@ -156,7 +161,7 @@
     "agentType": "antigravity",
     "mode": "bundle",
     "summary": {
-      "plugins": 6,
+      "plugins": 7,
       "skills": 0,
       "rules": 0,
       "agents": 3,
@@ -192,6 +197,11 @@
       },
       {
         "plugin": "ponytail",
+        "action": "linked",
+        "success": true
+      },
+      {
+        "plugin": "stagehand",
         "action": "linked",
         "success": true
       }
@@ -202,7 +212,7 @@
     "agentType": "antigravity",
     "mode": "bundle",
     "summary": {
-      "plugins": 6,
+      "plugins": 7,
       "skills": 0,
       "rules": 0,
       "agents": 3,
@@ -240,9 +250,14 @@
         "plugin": "ponytail",
         "action": "linked",
         "success": true
+      },
+      {
+        "plugin": "stagehand",
+        "action": "linked",
+        "success": true
       }
     ]
   },
   "error": null,
-  "timestamp": 1798036748920
+  "timestamp": 1798116596934
 }

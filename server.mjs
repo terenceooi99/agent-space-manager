@@ -46,6 +46,8 @@ import {
   scanAgentForeignComponents,
   cleanAgentForeignComponents,
   autoEnableHubComponents,
+  loadLinkedComponents,
+  applyLinkedComponentsToConfig,
 } from "./manager.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,9 +94,10 @@ function setCorsHeaders(req, res) {
   return false;
 }
 
-export function updatePluginsCache(hubRoot, plugins, categories = null) {
+export function updatePluginsCache(hubRoot, plugins, categories = null, linkedComponents = null) {
   try {
     const cats = categories || buildCategoriesRegistry(plugins, hubRoot);
+    const linked = Array.isArray(linkedComponents) ? linkedComponents : loadLinkedComponents(hubRoot);
     const payload = JSON.stringify(
       {
         path: "",
@@ -102,6 +105,7 @@ export function updatePluginsCache(hubRoot, plugins, categories = null) {
         updatedAt: Date.now(),
         plugins,
         categories: cats,
+        linkedComponents: linked,
       },
       null,
       2
@@ -188,11 +192,13 @@ export function syncFromMagpiePluginsJson(force = false) {
       cfg.smartMiddleware = { ...(cfg.smartMiddleware || {}), maxTools: opts.maxTools };
     }
 
-    saveHubConfig(cfg);
     const effPath = getEffectiveHubRoot(cfg);
     const plugins = scanPlugins(effPath);
+    applyLinkedComponentsToConfig(baseCfg, cfg, effPath, plugins);
+    saveHubConfig(cfg);
     const categories = buildCategoriesRegistry(plugins, effPath);
-    updatePluginsCache(effPath, plugins, categories);
+    const linkedComponents = loadLinkedComponents(effPath);
+    updatePluginsCache(effPath, plugins, categories, linkedComponents);
     syncAllIdes(cfg, plugins);
     return true;
   } catch (err) {
@@ -736,9 +742,19 @@ export function startApiServer(port = API_PORT) {
         const reqPath = rawPath || resolveHubRoot();
         const plugins = scanPlugins(reqPath);
         const categories = buildCategoriesRegistry(plugins, reqPath);
-        updatePluginsCache(reqPath, plugins, categories);
+        const linkedComponents = loadLinkedComponents(reqPath);
+        updatePluginsCache(reqPath, plugins, categories, linkedComponents);
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ success: true, path: reqPath, count: plugins.length, plugins, categories }));
+        res.end(JSON.stringify({ success: true, path: reqPath, count: plugins.length, plugins, categories, linkedComponents }));
+        return;
+      }
+
+      if (pathname === "/api/linked-components" && req.method === "GET") {
+        const rawPath = query.path !== undefined ? String(query.path).trim() : "";
+        const reqPath = rawPath || resolveHubRoot();
+        const groups = loadLinkedComponents(reqPath);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ success: true, path: reqPath, count: groups.length, groups }));
         return;
       }
 
@@ -946,11 +962,14 @@ export function startApiServer(port = API_PORT) {
               config.connect === true
             );
 
-            saveHubConfig(config);
+            const prevConfig = loadHubConfig();
             const effPath = getEffectiveHubRoot(config);
             const plugins = Array.isArray(raw.plugins) ? raw.plugins : scanPlugins(effPath);
+            const autoEnabled = applyLinkedComponentsToConfig(prevConfig, config, effPath, plugins);
+            saveHubConfig(config);
             const categories = buildCategoriesRegistry(plugins, effPath);
-            updatePluginsCache(effPath, plugins, categories);
+            const linkedComponents = loadLinkedComponents(effPath);
+            updatePluginsCache(effPath, plugins, categories, linkedComponents);
 
             let syncRes = null;
             if (shouldSync) {
@@ -965,6 +984,8 @@ export function startApiServer(port = API_PORT) {
                 pluginCount: plugins.length,
                 plugins,
                 categories,
+                linkedComponents,
+                autoEnabled,
                 synced: shouldSync,
                 ...(syncRes ? { sync: syncRes } : {}),
               })
@@ -991,7 +1012,8 @@ export function startApiServer(port = API_PORT) {
             const effPath = getEffectiveHubRoot(config);
             const plugins = scanPlugins(effPath);
             const categories = buildCategoriesRegistry(plugins, effPath);
-            updatePluginsCache(effPath, plugins, categories);
+            const linkedComponents = loadLinkedComponents(effPath);
+            updatePluginsCache(effPath, plugins, categories, linkedComponents);
             const syncRes = syncAllIdes(config, plugins);
             res.writeHead(200, { "Content-Type": "application/json" });
             res.end(
@@ -1001,6 +1023,7 @@ export function startApiServer(port = API_PORT) {
                 pluginCount: plugins.length,
                 plugins,
                 categories,
+                linkedComponents,
                 sync: syncRes,
                 timestamp: Date.now(),
               })

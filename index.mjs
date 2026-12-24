@@ -43,6 +43,9 @@ import {
   scanAgentForeignComponents,
   cleanAgentForeignComponents,
   autoEnableHubComponents,
+  loadLinkedComponents,
+  resolveLinkedComponentIds,
+  applyLinkedComponentsToConfig,
 } from "./manager.mjs";
 
 if (!process.env.ASM_NO_SERVER && process.env.NODE_ENV !== "test" && process.env.ASM_TEST !== "1") {
@@ -79,10 +82,13 @@ export const AgentSpaceManagerPlugin = {
       return listAgentProfilesForUi();
     },
     saveConfig: async (config, options = {}) => {
-      saveHubConfig(config);
+      const prevConfig = loadHubConfig();
       const effHub = getEffectiveHubRoot(config);
       const plugins = scanPlugins(effHub);
+      const autoEnabled = applyLinkedComponentsToConfig(prevConfig, config, effHub, plugins);
+      saveHubConfig(config);
       const categories = buildCategoriesRegistry(plugins, effHub);
+      const linkedComponents = loadLinkedComponents(effHub);
       const shouldSync = Boolean(
         options.sync === true ||
         options.connect === true ||
@@ -92,9 +98,12 @@ export const AgentSpaceManagerPlugin = {
       const sync = shouldSync ? syncAllIdes(config, plugins) : null;
       return {
         success: true,
+        config,
         pluginCount: plugins.length,
         plugins,
         categories,
+        linkedComponents,
+        autoEnabled,
         synced: shouldSync,
         ...(sync ? { sync } : {}),
       };
@@ -199,6 +208,13 @@ export const AgentSpaceManagerPlugin = {
 
       return { success: true };
     },
+    getLinkedComponents: async (customHubRoot) => {
+      if (customHubRoot !== undefined && customHubRoot !== null && customHubRoot !== "") {
+        return loadLinkedComponents(customHubRoot);
+      }
+      const cfg = loadHubConfig();
+      return loadLinkedComponents(getEffectiveHubRoot(cfg));
+    },
     rescan: async (customHubRoot) => {
       const cfg = loadHubConfig();
       if (customHubRoot && typeof customHubRoot === "string") {
@@ -208,8 +224,9 @@ export const AgentSpaceManagerPlugin = {
       const effHub = getEffectiveHubRoot(cfg);
       const plugins = scanPlugins(effHub);
       const categories = buildCategoriesRegistry(plugins, effHub);
+      const linkedComponents = loadLinkedComponents(effHub);
       const syncRes = syncAllIdes(cfg, plugins);
-      return { success: true, hubRoot: effHub, count: plugins.length, plugins, categories, sync: syncRes };
+      return { success: true, hubRoot: effHub, count: plugins.length, plugins, categories, linkedComponents, sync: syncRes };
     },
     checkModifications: async (customHubRoot) => {
       return checkComponentsModifications(customHubRoot);

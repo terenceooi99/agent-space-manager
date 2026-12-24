@@ -353,6 +353,9 @@
             if (data.categories) {
               discoveredCategories = data.categories;
             }
+            if (Array.isArray(data.linkedComponents)) {
+              discoveredLinkedComponents = data.linkedComponents;
+            }
             return data.plugins;
           }
         }
@@ -374,6 +377,9 @@
         if (globalThis.__PLUGINS_CACHE__.categories) {
           discoveredCategories = globalThis.__PLUGINS_CACHE__.categories;
         }
+        if (Array.isArray(globalThis.__PLUGINS_CACHE__.linkedComponents)) {
+          discoveredLinkedComponents = globalThis.__PLUGINS_CACHE__.linkedComponents;
+        }
         return cached;
       }
 
@@ -386,6 +392,9 @@
             cData.plugins.forEach(ensurePluginFiles);
             if (cData.categories) {
               discoveredCategories = cData.categories;
+            }
+            if (Array.isArray(cData.linkedComponents)) {
+              discoveredLinkedComponents = cData.linkedComponents;
             }
             return cData.plugins;
           }
@@ -1203,6 +1212,7 @@
   let hubConfig = { ...DEFAULTS };
   let discoveredPlugins = [];
   let discoveredCategories = { plugins: [], mcps: [], hooks: [], skills: [], agents: [], rules: [] };
+  let discoveredLinkedComponents = [];
   let omniroutePort = 20128;
   let isOmnirouteRunning = false;
   let expandedFiles = new Set();
@@ -1630,6 +1640,7 @@
     const effective = computeEffectiveHubPath();
     const targetPath = effective.path;
     discoveredCategories = { plugins: [], mcps: [], hooks: [], skills: [], agents: [], rules: [], apps: [] };
+    discoveredLinkedComponents = [];
     const plugins = await apiClient.getPlugins(targetPath, forceReloadScript);
     discoveredPlugins = Array.isArray(plugins) ? plugins : [];
     if (discoveredPlugins.length === 0) {
@@ -2749,10 +2760,74 @@
       return;
     }
 
+  function getLinkedComponentIdsFor(pluginId) {
+    if (!pluginId) return [];
+    const availableIds = new Set();
+    const refToId = new Map();
+    const pluginById = new Map();
+    for (const p of discoveredPlugins) {
+      if (!p?.id) continue;
+      availableIds.add(p.id);
+      pluginById.set(p.id, p);
+      refToId.set(p.id.toLowerCase(), p.id);
+      if (p.name) refToId.set(String(p.name).toLowerCase(), p.id);
+      for (const s of p.skills || []) {
+        const sLow = String(s).toLowerCase();
+        if (!refToId.has(sLow)) refToId.set(sLow, p.id);
+      }
+    }
+
+    const norm = (ref) => {
+      const clean = String(ref || "").trim();
+      return clean ? (refToId.get(clean.toLowerCase()) || clean) : "";
+    };
+
+    const startId = norm(pluginId);
+    const visited = new Set([startId]);
+    const queue = [startId];
+
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      const pObj = pluginById.get(curr);
+      if (pObj && Array.isArray(pObj.linkedComponents)) {
+        for (const r of pObj.linkedComponents) {
+          const nid = norm(r);
+          if (nid && !visited.has(nid)) {
+            visited.add(nid);
+            queue.push(nid);
+          }
+        }
+      }
+      for (const g of discoveredLinkedComponents || []) {
+        const comps = Array.from(new Set((g.components || []).map(norm).filter(Boolean)));
+        const trig = g.trigger ? norm(g.trigger) : null;
+        const reqs = Array.from(new Set((g.requires || []).map(norm).filter(Boolean)));
+        let neighbors = [];
+        if (g.bidirectional !== false) {
+          if (comps.includes(curr)) neighbors = comps;
+        } else {
+          const src = trig || comps[0];
+          const targets = reqs.length > 0 ? reqs : comps.slice(1);
+          if (src === curr) neighbors = targets;
+        }
+        for (const n of neighbors) {
+          if (n && !visited.has(n)) {
+            visited.add(n);
+            queue.push(n);
+          }
+        }
+      }
+    }
+
+    visited.delete(startId);
+    return Array.from(visited).filter((id) => availableIds.has(id)).sort();
+  }
+
     discoveredPlugins.forEach((plugin) => {
       const isEnabled = activeMap[plugin.id] === true;
       const isFilesExpanded = expandedFiles.has(plugin.id);
       const workability = evaluateComponentWorkability(plugin);
+      const linkedIds = getLinkedComponentIdsFor(plugin.id);
       const row = document.createElement("tr");
 
       let badges = "";
@@ -2763,6 +2838,9 @@
       if (plugin.skills?.length > 0) badges += `<span class="badge badge-skills">${plugin.skills.length} Skills</span>`;
       if (plugin.rules?.length > 0) badges += `<span class="badge badge-rules">Rules</span>`;
       if (plugin.hasHooks) badges += `<span class="badge" style="background:rgba(234,88,12,0.15);color:#ea580c;">Hooks</span>`;
+      if (linkedIds.length > 0) {
+        badges += `<span class="badge badge-linked" title="Enabling auto-enables linked components: ${escapeHtml(linkedIds.join(", "))}">🔗 Linked (${linkedIds.length})</span>`;
+      }
 
       ensurePluginFiles(plugin);
       const componentFiles = getPluginComponentFiles(plugin);
@@ -2905,33 +2983,72 @@
 
       row.querySelector(".plugin-toggle").addEventListener("change", (e) => {
         const checked = e.target.checked;
+        let targetPlugins = null;
         if (currentSelection.type === "ide") {
           const ide = hubConfig.ides.find((i) => i.id === currentSelection.id);
           if (ide) {
             if (!ide.plugins) ide.plugins = {};
             ide.plugins[plugin.id] = checked;
+            targetPlugins = ide.plugins;
           }
         } else if (currentSelection.type === "project") {
           const proj = hubConfig.projects.find((p) => p.id === currentSelection.id);
           if (proj) {
             if (!proj.plugins) proj.plugins = {};
             proj.plugins[plugin.id] = checked;
+            targetPlugins = proj.plugins;
           }
         }
 
-        if (currentSelection.type === "ide" && verifiedStatusByIde[currentSelection.id]) {
-          delete verifiedStatusByIde[currentSelection.id][plugin.id];
-        } else if (currentSelection.type === "project" && verifiedStatusByProject[currentSelection.id]) {
-          delete verifiedStatusByProject[currentSelection.id][plugin.id];
+        const clearVerified = (compId) => {
+          if (currentSelection.type === "ide" && verifiedStatusByIde[currentSelection.id]) {
+            delete verifiedStatusByIde[currentSelection.id][compId];
+          } else if (currentSelection.type === "project" && verifiedStatusByProject[currentSelection.id]) {
+            delete verifiedStatusByProject[currentSelection.id][compId];
+          }
+        };
+        clearVerified(plugin.id);
+
+        // Auto-enable related linked components when enabling a component
+        const autoEnabledIds = [];
+        if (checked && targetPlugins) {
+          const relatedIds = getLinkedComponentIdsFor(plugin.id);
+          for (const relId of relatedIds) {
+            if (targetPlugins[relId] !== true) {
+              targetPlugins[relId] = true;
+              clearVerified(relId);
+              autoEnabledIds.push(relId);
+            }
+          }
         }
 
-        // Live update status dot for this component
-        const newWorkability = evaluateComponentWorkability(plugin);
-        const dot = row.querySelector(".component-status-dot");
-        if (dot) {
-          dot.className = `component-status-dot dot-${newWorkability.color}`;
-          dot.title = newWorkability.tooltip;
-          dot.setAttribute("aria-label", newWorkability.summary);
+        // Live update status dot for this component and any auto-enabled linked rows
+        const affectedSet = new Set([plugin.id, ...autoEnabledIds]);
+        tableBody.querySelectorAll("tr").forEach((tr) => {
+          const tog = tr.querySelector(".plugin-toggle");
+          if (!tog) return;
+          const pid = tog.dataset.plugin;
+          if (!affectedSet.has(pid)) return;
+          if (autoEnabledIds.includes(pid)) {
+            tog.checked = true;
+          }
+          const pObj = discoveredPlugins.find((p) => p.id === pid);
+          if (!pObj) return;
+          const newWorkability = evaluateComponentWorkability(pObj);
+          const dot = tr.querySelector(".component-status-dot");
+          if (dot) {
+            dot.className = `component-status-dot dot-${newWorkability.color}`;
+            dot.title = newWorkability.tooltip;
+            dot.setAttribute("aria-label", newWorkability.summary);
+          }
+        });
+
+        if (autoEnabledIds.length > 0) {
+          const names = autoEnabledIds.map((id) => {
+            const pObj = discoveredPlugins.find((p) => p.id === id);
+            return pObj?.name || id;
+          });
+          showToast(`Auto-enabled linked components: ${names.join(", ")}`, "info", 4000);
         }
 
         triggerSavePreferences();
@@ -4251,6 +4368,9 @@ Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule
         for (const r of saveRes.sync.results) {
           if (r.ideId) lastSyncByIde[r.ideId] = r;
         }
+      }
+      if (Array.isArray(saveRes.linkedComponents)) {
+        discoveredLinkedComponents = saveRes.linkedComponents;
       }
       if (Array.isArray(saveRes.plugins)) {
         discoveredPlugins = saveRes.plugins;
