@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.8] - 2026-12-25
+
+### Fixed / Added
+- **Expand All Files Layout Overflow (`page/style.css`)**: Updated `.grid-two` to `380px minmax(0, 1fr)`, added `min-width: 0; overflow: hidden` to `.card`, `flex-wrap: wrap` to `.card-head`, and horizontal scroll containment to `.file-tree-container` so clicking **Expand All Files** never pushes the `Collapse All Files`, `Rescan Hub`, and `Connect` buttons off-screen.
+- **Dashboard Screenshot in Documentation (`assets/screenshot.png`, `README.md`, `README.zh-CN.md`)**: Added a live dashboard preview screenshot to both English and Chinese READMEs.
+
+---
+
 ## [1.0.7] - 2026-12-24
 
 ### Added / Changed / Fixed
