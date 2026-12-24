@@ -116,6 +116,18 @@ export function selectTestsForFiles(files = [], diffProvider = getGitFileDiff) {
       if (!matchedNarrow) {
         ["scan", "config", "connection", "linked", "app"].forEach(addFeature);
       }
+    } else if (file === "lib/linked-components.mjs") {
+      corePluginTouched = true;
+      ["linked", "scan"].forEach(addFeature);
+    } else if (file === "lib/central-updater.mjs") {
+      corePluginTouched = true;
+      addFeature("updates");
+    } else if (file === "lib/snapshot.mjs") {
+      corePluginTouched = true;
+      addFeature("startup");
+    } else if (file === "lib/hub-utils.mjs") {
+      corePluginTouched = true;
+      ["config", "scan", "universal"].forEach(addFeature);
     } else if (file === "adapters.mjs" || file === "agents.mjs") {
       corePluginTouched = true;
       ["adapters", "detect", "app"].forEach(addFeature);

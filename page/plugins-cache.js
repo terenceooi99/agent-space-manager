@@ -1,7 +1,7 @@
 window.__PLUGINS_CACHE__ = {
   "path": "",
   "count": 12,
-  "updatedAt": 1798120872450,
+  "updatedAt": 1798121597370,
   "plugins": [
     {
       "id": "claude-obsidian",

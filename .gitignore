@@ -54,6 +54,11 @@ LAST_ERROR.json
 *.db
 .agents/ck/
 .agents/cache/
+page/connect-status.js
+page/connect-status.json
+page/omniroute-status.js
+page/plugins-cache.js
+page/plugins-cache.json
 
 # Operating system artifacts
 Thumbs.db

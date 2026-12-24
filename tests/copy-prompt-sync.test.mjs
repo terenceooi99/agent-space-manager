@@ -126,11 +126,22 @@ describe("Copy Prompt Feature-Sync & Compactness Audit", () => {
     );
   });
 
+function readManagerAndLibs() {
+  let combined = readRepoFile("manager.mjs");
+  const libDir = path.resolve("lib");
+  if (fs.existsSync(libDir)) {
+    for (const f of fs.readdirSync(libDir).filter((n) => n.endsWith(".mjs")).sort()) {
+      combined += "\n" + fs.readFileSync(path.join(libDir, f), "utf8");
+    }
+  }
+  return combined;
+}
+
   test("Feature sync: every active plugin storage contract in code is reflected in the Copy Prompt", () => {
     const appJs = readRepoFile("page", "app.js");
     const { version, promptText } = extractCopyPrompt(appJs);
     const code = {
-      manager: readRepoFile("manager.mjs"),
+      manager: readManagerAndLibs(),
       adapters: readRepoFile("adapters.mjs"),
       middleware: readRepoFile("smart-tools.middleware.js"),
     };

@@ -195,6 +195,56 @@ describe("Feature 10: Smart Middleware Tool Gateway", () => {
       const updated = JSON.parse(updatedRaw);
       assert.equal(updated["alpha-plugin"], undefined, "alpha-plugin must be pruned from middleware-intents.json");
       assert.ok(updated["beta-plugin"], "beta-plugin must be preserved");
+
+      // 3. Incremental seeding adds newly installed plugins without overwriting existing entries
+      const gammaDir = path.join(sb.hub, "plugins", "gamma-plugin");
+      fs.mkdirSync(gammaDir, { recursive: true });
+      fs.writeFileSync(path.join(gammaDir, "plugin.json"), JSON.stringify({ name: "Gamma Tool" }), "utf8");
+      const inc = autoSeedMiddlewareIntents(sb.hub);
+      assert.ok(inc["gamma-plugin"], "Incremental seed should add newly installed gamma-plugin");
+      assert.ok(inc["beta-plugin"], "Incremental seed must preserve existing beta-plugin");
+    } finally {
+      sb.cleanup();
+    }
+  });
+
+  test("handles invalid custom regex, UTF-8 BOM intents, and matches generic tool names via description", async () => {
+    const sb = makeSandbox();
+    try {
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const { onRequest, compileCustomIntentRules } = await import("../smart-tools.middleware.js");
+
+      // Invalid regex string should not throw
+      assert.doesNotThrow(() =>
+        compileCustomIntentRules({ broken: { toolPattern: "[unclosed(", intentPattern: "*bad+" } })
+      );
+
+      // UTF-8 BOM in middleware-intents.json should parse cleanly
+      const sharedDir = path.join(sb.hub, "shared");
+      fs.mkdirSync(sharedDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(sharedDir, "middleware-intents.json"),
+        "\uFEFF" + JSON.stringify({
+          graphdb: { toolPatterns: ["cypher"], intentKeywords: ["neo4j", "graph"] },
+        }),
+        "utf8"
+      );
+
+      const tools = [
+        { function: { name: "read_file", description: "Read file" } },
+        { function: { name: "generic_run", description: "Execute Cypher queries against graph database" } },
+        { function: { name: "unrelated_a", description: "Unrelated tool" } },
+        ...Array.from({ length: 30 }, (_, i) => ({ function: { name: `filler_${i}`, description: "filler" } })),
+      ];
+
+      const out = onRequest(
+        { tools, messages: [{ role: "user", content: "run a neo4j graph query" }] },
+        { options: { smartMiddlewareEnabled: true, maxTools: 15 } }
+      );
+      const names = out.tools.map((t) => t.function.name);
+      assert.ok(names.includes("generic_run"), "Tool should match intent via description when name is generic");
+      assert.ok(names.indexOf("generic_run") < names.indexOf("unrelated_a"));
     } finally {
       sb.cleanup();
     }

@@ -33,6 +33,7 @@ Automates releasing a new version of **Agent Space Manager** to the **Magpie Plu
    - Ensure `AgentSpaceManagerPlugin.version` is set to `"<SEMVER>"`.
 3. **`page/index.html`**:
    - Update `<span class="plugin-version-badge" id="pluginVersionBadge">V...</span>` to `DISPLAY_VERSION` (`V<SEMVER>`).
+   - Update script cache-buster query strings (`?v=<SEMVER>`) on `plugins-cache.js`, `omniroute-status.js`, `connect-status.js`, `api-client.js`, and `app.js` so Magpie WebView2 never serves stale assets.
 4. **`CHANGELOG.md`**:
    - Inspect recent changes since the last tag (`git log -n 20 --oneline` or `git diff`) to summarize what changed.
    - Prepend a new release section right above the previous release entry using Keep a Changelog format:

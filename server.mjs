@@ -1106,10 +1106,25 @@ export function startApiServer(port = API_PORT) {
         return;
       }
 
-      // Serve static files from ./page directory
+      // Serve static files from ./page directory (strictly confined to pageRoot)
       if (!pathname.startsWith("/api")) {
-        let cleanRel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-        let filePath = path.join(__dirname, "page", cleanRel);
+        const pageRoot = path.resolve(__dirname, "page");
+        let decodedPath = pathname;
+        try {
+          decodedPath = decodeURIComponent(pathname);
+        } catch {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: false, error: "Invalid path encoding" }));
+          return;
+        }
+        const cleanRel = decodedPath === "/" ? "index.html" : decodedPath.replace(/^\/+/, "");
+        const filePath = path.resolve(pageRoot, cleanRel);
+        const relToPage = path.relative(pageRoot, filePath);
+        if (relToPage.startsWith("..") || path.isAbsolute(relToPage)) {
+          res.writeHead(403, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: false, error: "Forbidden path" }));
+          return;
+        }
         if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
           const ext = path.extname(filePath).toLowerCase();
           const mimeTypes = {

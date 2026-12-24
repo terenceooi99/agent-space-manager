@@ -54,4 +54,24 @@ describe("Feature 5: Safe Junction Lifecycle", () => {
       sb.cleanup();
     }
   });
+
+  test("createJunction and removeJunction handle shell-special characters (&) safely without cmd.exe injection", async () => {
+    const sb = makeSandbox();
+    try {
+      const m = await import("../manager.mjs");
+      const src = path.join(sb.hub, "plugins", "alpha-plugin");
+      const link = path.join(sb.home, "links", "r&d-plugin");
+
+      const r = m.createJunction(src, link);
+      assert.equal(r.success, true);
+      assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+
+      const rem = m.removeJunction(link);
+      assert.equal(rem.success, true);
+      assert.equal(fs.existsSync(link), false);
+      assert.equal(fs.existsSync(path.join(src, "plugin.json")), true);
+    } finally {
+      sb.cleanup();
+    }
+  });
 });

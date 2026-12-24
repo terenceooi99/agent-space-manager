@@ -54,6 +54,10 @@ describe("Feature 9 & 11: REST API Server, Agent Profiles Endpoint & CORS Securi
         });
         assert.equal(evilRes.status, 403, "Must reject foreign Origin on mutating endpoints");
 
+        // 4b. Static path traversal outside ./page must be rejected (403)
+        const travRes = await fetch(`${base}/..%2fpackage.json`);
+        assert.equal(travRes.status, 403, "Must block path traversal outside page/");
+
         // 5. /api/rescan triggers full rescan and returns connection status
         const rescan = await fetch(`${base}/api/rescan`, {
           method: "POST",

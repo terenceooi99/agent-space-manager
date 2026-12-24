@@ -62,8 +62,25 @@ function recordFailure(error, contextInfo = {}) {
 
 const CORE_TOOL_REGEX = /^(read_file|write_file|edit_file|run_command|execute_command|bash|terminal|search_web|web_search|get_context|fetch)/i;
 
+function stripBom(str) {
+  return String(str || "").replace(/^\uFEFF/, "");
+}
+
 function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function compileSafeRegex(pattern) {
+  const trimmed = String(pattern || "").trim();
+  if (!trimmed) return null;
+  if (/[\^$|*+?]/.test(trimmed)) {
+    try {
+      return new RegExp(trimmed, "i");
+    } catch {
+      return new RegExp(escapeRegex(trimmed), "i");
+    }
+  }
+  return new RegExp(escapeRegex(trimmed), "i");
 }
 
 export const BUILTIN_INTENT_RULES = [
@@ -117,10 +134,7 @@ export function compileCustomIntentRules(raw) {
         toolRegex = new RegExp(`(${parts.join("|")})`, "i");
       }
     } else if (typeof rawTools === "string" && rawTools.trim()) {
-      const trimmed = rawTools.trim();
-      toolRegex = /[\^$|*+?]/.test(trimmed)
-        ? new RegExp(trimmed, "i")
-        : new RegExp(escapeRegex(trimmed), "i");
+      toolRegex = compileSafeRegex(rawTools);
     } else if (item.id && typeof item.id === "string") {
       toolRegex = new RegExp(escapeRegex(item.id.trim()), "i");
     }
@@ -136,10 +150,7 @@ export function compileCustomIntentRules(raw) {
         intentRegex = new RegExp(`(${parts.join("|")})`, "i");
       }
     } else if (typeof rawIntents === "string" && rawIntents.trim()) {
-      const trimmed = rawIntents.trim();
-      intentRegex = /[\^$|*+?]/.test(trimmed)
-        ? new RegExp(trimmed, "i")
-        : new RegExp(escapeRegex(trimmed), "i");
+      intentRegex = compileSafeRegex(rawIntents);
     }
 
     if (toolRegex && intentRegex) {
@@ -158,20 +169,29 @@ export function autoSeedMiddlewareIntents(hubRoot) {
   if (!hubRoot || !fs.existsSync(hubRoot)) return {};
   const sharedDir = path.join(hubRoot, "shared");
   const intentsPath = path.join(sharedDir, "middleware-intents.json");
+  let existing = {};
+  let hadExisting = false;
   if (fs.existsSync(intentsPath)) {
     try {
-      const content = fs.readFileSync(intentsPath, "utf8").trim();
-      if (content) return JSON.parse(content);
+      const content = stripBom(fs.readFileSync(intentsPath, "utf8")).trim();
+      if (content) {
+        existing = JSON.parse(content);
+        hadExisting = true;
+      }
     } catch {}
   }
 
   const pluginsDir = path.join(hubRoot, "plugins");
-  if (!fs.existsSync(pluginsDir)) return {};
+  if (!fs.existsSync(pluginsDir)) return existing;
 
-  const intents = {};
+  const intents = { ...existing };
+  const existingKeysLower = new Set(Object.keys(intents).map((k) => k.toLowerCase()));
+  let addedAny = false;
   try {
     const entries = fs.readdirSync(pluginsDir);
     for (const ent of entries) {
+      const entLower = ent.toLowerCase();
+      if (existingKeysLower.has(entLower)) continue;
       const pluginDir = path.join(pluginsDir, ent);
       try {
         const st = fs.statSync(pluginDir);
@@ -182,12 +202,12 @@ export function autoSeedMiddlewareIntents(hubRoot) {
 
       const pluginJsonPath = path.join(pluginDir, "plugin.json");
       const mcpJsonPath = path.join(pluginDir, "mcp_config.json");
-      const toolPatterns = [ent.toLowerCase()];
-      const intentKeywords = new Set([ent.toLowerCase()]);
+      const toolPatterns = [entLower];
+      const intentKeywords = new Set([entLower]);
 
       if (fs.existsSync(pluginJsonPath)) {
         try {
-          const pj = JSON.parse(fs.readFileSync(pluginJsonPath, "utf8"));
+          const pj = JSON.parse(stripBom(fs.readFileSync(pluginJsonPath, "utf8")));
           if (pj.name) {
             pj.name.split(/[^a-z0-9]+/i).filter((t) => t.length > 2).forEach((t) => intentKeywords.add(t.toLowerCase()));
           }
@@ -202,7 +222,7 @@ export function autoSeedMiddlewareIntents(hubRoot) {
 
       if (fs.existsSync(mcpJsonPath)) {
         try {
-          const mcp = JSON.parse(fs.readFileSync(mcpJsonPath, "utf8"));
+          const mcp = JSON.parse(stripBom(fs.readFileSync(mcpJsonPath, "utf8")));
           const servers = mcp.mcpServers || mcp.servers || {};
           for (const sName of Object.keys(servers)) {
             toolPatterns.push(sName.toLowerCase());
@@ -221,13 +241,15 @@ export function autoSeedMiddlewareIntents(hubRoot) {
         } catch {}
       }
 
-      intents[ent.toLowerCase()] = {
+      intents[entLower] = {
         toolPatterns: Array.from(new Set(toolPatterns)),
         intentKeywords: Array.from(intentKeywords),
       };
+      existingKeysLower.add(entLower);
+      addedAny = true;
     }
 
-    if (Object.keys(intents).length > 0) {
+    if (addedAny || (!hadExisting && Object.keys(intents).length > 0)) {
       if (!fs.existsSync(sharedDir)) fs.mkdirSync(sharedDir, { recursive: true });
       fs.writeFileSync(intentsPath, JSON.stringify(intents, null, 2), "utf8");
     }
@@ -244,7 +266,7 @@ export function trimMiddlewareIntent(hubRoot, pluginId) {
   if (!fs.existsSync(intentsPath)) return false;
 
   try {
-    const content = fs.readFileSync(intentsPath, "utf8").trim();
+    const content = stripBom(fs.readFileSync(intentsPath, "utf8")).trim();
     if (!content) return false;
     const data = JSON.parse(content);
     const targetKey = String(pluginId).toLowerCase();
@@ -320,7 +342,7 @@ export function getCachedUserIntents(hubConfig) {
     }
     lastIntentsMtime = stat.mtimeMs;
 
-    const content = fs.readFileSync(intentsPath, "utf8").trim();
+    const content = stripBom(fs.readFileSync(intentsPath, "utf8")).trim();
     if (!content) {
       cachedUserIntents = [];
       return cachedUserIntents;
@@ -360,11 +382,11 @@ export function onRequest(body, ctx) {
     return;
   }
 
-  try {
-    const maxSafeTools = (ctx?.options?.maxTools && Number.isInteger(ctx.options.maxTools))
-      ? ctx.options.maxTools
-      : (hubConfig?.smartMiddleware?.maxTools || 96);
+  const maxSafeTools = (ctx?.options?.maxTools && Number.isInteger(ctx.options.maxTools))
+    ? ctx.options.maxTools
+    : (hubConfig?.smartMiddleware?.maxTools || 96);
 
+  try {
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const userMessages = messages.filter((m) => !m.role || m.role === "user");
     const recentMsgs = (userMessages.length > 0 ? userMessages : messages).slice(-3);
@@ -412,6 +434,7 @@ export function onRequest(body, ctx) {
     for (const t of nonCoreTools) {
       const fn = t.function || t;
       const name = String(fn.name || "").toLowerCase();
+      const desc = String(fn.description || "").toLowerCase();
 
       const nameTokens = name.split(/[^a-z0-9]+/i).filter((tok) => tok.length > 2);
       let isMatch = false;
@@ -426,7 +449,7 @@ export function onRequest(body, ctx) {
       if (!isMatch) {
         for (const rule of allIntentRules) {
           if (rule.toolPattern && rule.intentPattern) {
-            if (rule.toolPattern.test(name) && rule.intentPattern.test(userText)) {
+            if ((rule.toolPattern.test(name) || (desc && rule.toolPattern.test(desc))) && rule.intentPattern.test(userText)) {
               isMatch = true;
               break;
             }
@@ -445,7 +468,7 @@ export function onRequest(body, ctx) {
     return { ...body, tools: finalTools };
   } catch (err) {
     recordFailure(err, { model: body.model, toolCount: initialToolCount });
-    return { ...body, tools: body.tools.slice(0, 96) };
+    return { ...body, tools: body.tools.slice(0, maxSafeTools) };
   }
 }
 
