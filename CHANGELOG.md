@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.9] - 2026-12-25
+
+### Added / Changed
+- **Nested Standalone Skills Discovery (`manager.mjs`, `adapters.mjs`, `page/app.js`, `page/api-client.js`, `tests/scan.test.mjs`)**: Added `discoverStandaloneSkills` so standalone skills organized in category subfolders (`<hub>/skills/<group>/<skill>/SKILL.md`) are discovered, collision-prefixed, and bridged flat into each agent's `skills/` directory.
+- **Copy Prompt V1.12 & Health Check Wording (`page/index.html`, `page/app.js`)**: Updated the Storage & Upstream Rules tile description to mention **run health checks** alongside standard layouts, upstream links, and rules.
+
+---
+
 ## [1.0.8] - 2026-12-25
 
 ### Fixed / Added
@@ -96,6 +104,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 # Prompt Text Changelog
 
 This section tracks all revisions to the standardized instructions copied via the **Copy Prompt** button in the Agent Space Manager dashboard.
+
+## [V1.12] - 2026-12-25
+
+### Features & Invariants
+- **Health Check & Cleanup Guidance**: Added health check coverage to the Copy Prompt (`V1.12`) and updated the dashboard prompt description to reference running health checks.
 
 ## [V1.11] - 2026-12-24
 
