@@ -69,7 +69,7 @@ export {
 
 export const AgentSpaceManagerPlugin = {
   name: "agent-space-manager",
-  version: "1.0.6",
+  version: "1.0.7",
   onRequest,
   onResponse,
 

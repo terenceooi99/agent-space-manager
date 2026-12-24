@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.0.7] - 2026-12-24
+
+### Added / Changed / Fixed
+- **Linked Components Auto-Enable & Auto-Disable (`lib/linked-components.mjs`, `server.mjs`, `index.mjs`, `page/app.js`, `page/style.css`)**: Added `<hubRoot>/shared/_linked_components/` support (`.json` and `.md` groups) so toggling one linked component automatically enables/disables related components in real time (with `Linked (N)` badge without emoji and non-blocking toast notifications).
+- **Pending Connect State & Storage Modification Detection (`lib/snapshot.mjs`, `manager.mjs`, `server.mjs`, `page/app.js`, `page/index.html`, `page/style.css`)**: Turns the `Connect` button and hint red (`Click "Connect". Manually restart active target agent.`) when components are toggled or files in Components Storage Path change (tracking standalone skills, `app/`, `shared/middleware-intents.json`, and `shared/_linked_components/`), without false positives on `Rescan Hub`.
+- **Copy Prompt V1.11 & Persistent Rule (`page/app.js`, `page/index.html`, `.agents/rules/components-storage-upstream-rule.md`)**: Condensed Copy Prompt while adding `shared/_linked_components/`, cross-agent native scheduled automation task (asking **one time only** on first-time setup for `every 2 days`, `every 3 days`, or `1 day per week` with manual on-demand run), plan-before-amend preservation of user modifications (wait for `"proceed"`), and `<!-- user-modified: ... -->` tagging.
+- **Security, Reliability & Smart Middleware Fixes (`server.mjs`, `manager.mjs`, `smart-tools.middleware.js`)**: Confined static file serving to `page/` (403 on path traversal), replaced shell-interpolated junction/CLI calls with native `fs.symlinkSync(..., "junction")`, `fs.rmdirSync`, and `execFileSync`, switched `saveHubConfig` to atomic temp-file rename, guarded regex compilation and UTF-8 BOM in Smart Middleware, matched tool descriptions against intents, preserved configured `maxTools` on error fallback, and made `autoSeedMiddlewareIntents` incremental.
+- **Modularization, UI Cleanup & Selective Verification (`lib/`, `page/api-client.js`, `tests/verify.mjs`, `tests/copy-prompt-sync.test.mjs`)**: Extracted `lib/hub-utils.mjs`, `lib/linked-components.mjs`, `lib/snapshot.mjs`, `lib/central-updater.mjs`, and `page/api-client.js` (preserving all exports), removed duplicate OmniRoute polling/focus listeners, synced `?v=1.0.7` cache-busters, and added the selective feature-mapped test runner plus Copy Prompt sync/compactness audit.
+
+---
+
 ## [1.0.6] - 2026-12-24
 
 ### Added / Changed / Fixed
