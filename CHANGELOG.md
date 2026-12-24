@@ -97,6 +97,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 This section tracks all revisions to the standardized instructions copied via the **Copy Prompt** button in the Agent Space Manager dashboard.
 
+## [V1.11] - 2026-12-24
+
+### Features & Invariants
+- **Cross-Agent Automated Upstream Updates (First-Time Setup Only)**: Replaced the Monday-startup rule with instructions to create **one** native scheduled automation task with manual click/on-demand run ability (e.g. Antigravity automation sidecar or host agent's native scheduler/workflow trigger). On first-time setup only (if no upstream automation exists yet), ask the user **one time only** to choose frequency (`every 2 days`, `every 3 days`, or `1 day per week`); skip asking once already set up.
+- **Preserve & Amend User Modifications (Plan-Before-Amend)**: Never delete user self-improved/modified items during upstream updates; instead show an amendment plan first and wait for `"proceed"` before adapting them to the updated upstream.
+- **User Modification Tagging**: Instructs agents to leave a note/tag (e.g. `<!-- user-modified: ... -->`) in the skill `.md` or corresponding component file whenever modifying a component relative to upstream.
+- **Linked Components Bidirectional Toggle**: Clarified that toggling any component in a `shared/_linked_components/` group in Magpie auto-enables/disables its linked components.
+
+## [V1.10] - 2026-12-24
+
+### Features & Invariants
+- **Linked Components (`shared/_linked_components/*.json|*.md`)**: Documented linked-component group manifests (`id`, `skills`, `components`, `bidirectional: true`) for multi-component workflows (e.g. `/browsernotdefault` -> `stagehand`, `fastcrw`, `lightpanda`, `ms-playwright`) and pruning removed IDs during complete cleanup.
+- **Compactness Optimization**: Condensed prose to stay concise within the `tests/copy-prompt-sync.test.mjs` budget with zero feature loss.
+
+## [V1.9] - 2026-12-24
+
+### Features & Invariants
+- **No Auto-Bridge or Auto-Enable Without Permission**: Explicitly prohibited AI agents from automatically creating IDE directory junctions/symlinks/config entries or enabling newly installed components in catalogs without explicit user permission; Magpie exclusively manages activation.
+
+## [V1.8] - 2026-11-27
+
+### Features & Invariants
+- **Plugin-Scoped MCP Paths & Bundle Deduplication**: Added explicit invariants against duplicate standalone `mcp_config.json`/`hooks.json` entries and top-level relative plugin-internal script args (e.g. `cdp_launcher.mjs`).
+
+## [V1.7] - 2026-11-17
+
+### Features & Invariants
+- **App Component Folder (`app/<name>/app.json`)**: Documented standalone app runtime layout, required `app.json` manifest fields, upstream/UTF-8 No BOM rules, and IDE `apps/` cleanup invariants.
+
+## [V1.6] - 2026-11-14
+
+### Features & Invariants
+- **No Duplicate Standalone Copies**: Prohibited leaving standalone copies in root `skills/`, `rules/`, `agents/`, or IDE native directories when a component belongs to `plugins/<name>/`.
+
 ## [V1.5] - 2026-11-14
 
 ### Features & Invariants

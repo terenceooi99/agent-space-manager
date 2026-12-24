@@ -43,7 +43,7 @@ Automates releasing a new version of **Agent Space Manager** to the **Magpie Plu
      ### Added / Changed / Fixed
      - <Concise summary of actual changes in this release>
      ```
-   - Preserve all prior version sections and the `# Prompt Text Changelog` section intact.
+   - **Prompt Text Changelog Check**: Check `STORAGE_PROMPT_VERSION` in `page/app.js` against the latest entry under `# Prompt Text Changelog` in `CHANGELOG.md`. If the prompt text version was updated, prepend a matching `## [<PROMPT_VERSION>] - <YYYY-MM-DD>` section under `# Prompt Text Changelog` summarizing the prompt changes (while keeping all prior entries intact).
 
 ---
 
