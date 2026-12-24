@@ -1,84 +1,89 @@
 ---
 name: testforuniversal
 description: >
-  Universal verification test suite and release auditor for Agent Space Manager.
-  Runs all cross-platform checks across Windows, macOS, Linux, clean-slate installs, agent adapters, and safety invariants.
+  Universal & selective verification test suite and release auditor for Agent Space Manager.
+  Runs relevant feature-scoped tests during development, audits Copy Prompt feature-sync & compactness
+  on every plugin update, and runs full cross-platform checks across Windows, macOS, Linux,
+  clean-slate installs, agent adapters, and safety invariants before release.
   Activate when the user types /testforuniversal, "test for universal", "verify universal", or "test universal".
 ---
 
-# Universal Verification Test & Portability Auditor (`testforuniversal`)
+# Verification Process & Portability Auditor (`testforuniversal`)
 
-Use this skill whenever verifying that **Agent Space Manager** works seamlessly across any operating system (Windows, macOS, Linux), any directory setup, clean-slate fresh installs, or prior to publishing/updating the plugin on GitHub.
+Use this skill to verify **Agent Space Manager** changes fast (selective feature tests during development) and thoroughly (universal + full suite before publishing/updating on GitHub).
 
 ---
 
-## 1. Automated Execution
+## 1. Tiered Verification Commands
 
-To run the full universal verification suite in sandbox isolation:
+You do **NOT** need to run every test file one-by-one on every edit. Match the verification tier to your change:
 
-### PowerShell (Windows):
+### Tier 1 — Selective Relevant Tests (Default for every feature edit)
+Auto-detects modified files from `git status`/`git diff`, runs **only** the related test files, and **always** includes `tests/copy-prompt-sync.test.mjs` whenever core plugin code or storage rules change:
 ```powershell
-$env:ASM_TEST="1"; $env:NODE_ENV="test"; rtk npm run test:universal
+rtk npm run test:relevant
+```
+Target specific feature groups or preview selection:
+```powershell
+rtk node tests/verify.mjs --list
+rtk node tests/verify.mjs --dry-run
+rtk node tests/verify.mjs --feature linked,app
+rtk node tests/verify.mjs --files manager.mjs page/app.js
 ```
 
-### Full Multi-Suite Verification:
+### Tier 2 — Copy Prompt Sync & Compactness Gate (Fast check on any feature update)
+Verifies whether the dashboard **Copy Prompt** needs updating based on active codebase features, while enforcing a strict character/line budget so the prompt stays compact with zero feature loss:
 ```powershell
+rtk npm run test:prompt
+```
+
+### Tier 3 — Universal Portability & Release Verification (Before `/publishtokennow` or cross-OS audit)
+```powershell
+# Universal cross-platform + Copy Prompt sync
+$env:ASM_TEST="1"; $env:NODE_ENV="test"; rtk npm run test:universal
+
+# Full multi-suite verification (releases / explicit full audits only)
 $env:ASM_TEST="1"; $env:NODE_ENV="test"; rtk npm test
 ```
 
-### Bash / Zsh (macOS & Linux):
-```bash
-ASM_TEST=1 NODE_ENV=test rtk npm run test:universal
-```
+---
+
+## 2. Growing Verification Process (On Every Feature Update)
+
+The verification suite is designed to **grow incrementally with the plugin**:
+
+1. **Add / Extend Focused Feature Tests**: When adding a new plugin feature (e.g. `app/`, `shared/_linked_components/`), add or extend its dedicated `tests/<feature>.test.mjs`.
+2. **Register in Selective Runner ([`tests/verify.mjs`](../../../tests/verify.mjs))**:
+   - Add the new feature key to `FEATURE_SUITES`.
+   - Add its changed-symbol pattern to `MANAGER_DIFF_RULES` (or file mapping in `selectTestsForFiles`) so `npm run test:relevant` automatically picks it up on future edits.
+3. **Update Copy Prompt Sync Contract ([`tests/copy-prompt-sync.test.mjs`](../../../tests/copy-prompt-sync.test.mjs))**:
+   - If the feature adds/changes a Components Storage directory, manifest field, `shared/` artifact, or agent rule, add a detector & required tokens to `FEATURE_CONTRACTS`.
+   - Run `rtk npm run test:prompt`: if it fails, update `STORAGE_PROMPT_VERSION` + `promptText` in `page/app.js`, the button label in `page/index.html`, and `.agents/rules/components-storage-upstream-rule.md` while keeping the Copy Prompt compact (`<= 3200` chars, `<= 38` lines) with zero feature loss.
 
 ---
 
-## 2. 15-Point Universal Verification Checklist
+## 3. Universal Verification Checklist
 
-When evaluating readiness for release, verify all 15 conditions:
+When evaluating release readiness, verify all core conditions:
 
 ### A. Environment & Filesystem Portability
-- **[C1] Clean-Slate First Boot:** If `hubRoot` or `~/AI-Agent-Space` does not exist on disk, `loadHubConfig()` initializes fallback config safely, and `scanPlugins` returns `[]` without unhandled crashes.
-- **[C2] Linux XDG AppData:** `getAppDataDir()` resolves to `~/.config` (or `$XDG_CONFIG_HOME`) instead of Windows `%APPDATA%`.
-- **[C3] macOS AppData:** `getAppDataDir()` resolves to `~/Library/Application Support`.
-- **[C4] Windows NTFS Junctions:** Uses `mklink /J` for directory junctions (works without Administrator) and `cmd.exe /c rmdir` for unlinking without deleting source folders. Materializes real directories for Antigravity Go runtime compatibility (`IsDir() == true`).
-- **[C7] Path Expansion with Spaces:** Paths containing spaces (e.g. `C:\Users\Jane Doe\...`), tildes (`~`), `%USERPROFILE%`, or `$HOME` expand deterministically via `expandHomePath`.
+- **[C1] Clean-Slate First Boot:** Nonexistent `hubRoot` initializes fallback config safely and returns `[]` from `scanPlugins`.
+- **[C2–C3] OS AppData Standards:** Linux resolves `~/.config` / `$XDG_CONFIG_HOME`; macOS resolves `~/Library/Application Support`.
+- **[C4] Windows NTFS Junctions & Materialization:** Uses `mklink /J` and `cmd.exe /c rmdir` without touching hub sources; materializes real directories for Antigravity Go `os.ReadDir` compatibility.
+- **[C7] Path Expansion with Spaces:** Paths with spaces, `~`, `%USERPROFILE%`, and `$HOME` expand deterministically.
 
-### B. Agent Profiles & Multi-IDE Adapters
-- **[C5] Zero Agents Installed:** If no supported coding agents exist on the machine, `detectAgentConfigPath` and `syncAllIdes` complete with success status (0 errors).
-- **[C6] 13 Standard Agent Adapters:** Normalizes schemas to match target agent expectations:
-  - **VS Code Copilot:** Root key `"servers"` in `Code/User/mcp.json`.
-  - **OpenCode:** Effect Schema `{ type: "local", command: [...], environment: { ... } }` in `opencode.json`.
-  - **Codex CLI:** Quoted TOML tables `[mcp_servers.*]` in `config.toml`.
-  - **Claude Code:** Managed rules import block in `CLAUDE.md`.
-  - **Antigravity:** YAML frontmatter with `trigger: always_on` and clean single-line description.
+### B. Multi-IDE Adapters & Current Component Features
+- **[C5–C6] 13 Standard Agent Adapters + Zero Agents:** Normalizes schemas (`servers` for Copilot, OpenCode Effect Schema, Codex TOML, Claude delimited blocks, Antigravity `trigger: always_on`), handling zero installed agents with 0 errors.
+- **[C16] Standalone Apps & Linked Components:** Discovers `<hub>/app/<name>/app.json` (`App` component) and `<hub>/shared/_linked_components/*.{json,md}` so enabling one component auto-enables related components without forcing disable on siblings.
+- **[C17] Copy Prompt Feature-Sync & Compactness:** `page/app.js` `STORAGE_PROMPT_VERSION` matches `page/index.html`, covers all active storage/component features in code, stays within compactness budget, and aligns with `.agents/rules/components-storage-upstream-rule.md`.
 
-### C. Reliability, Sanitization & Defense
-- **[C8] Schema & Manifest Sanitization:** Proactively purges 0-byte JSON files and empty `{}` stubs missing mandatory `"id"` to protect Language Server Protocol (LSP) daemons and Electron from crashing.
-- **[C9] Smart Middleware Tool Ceiling:** Caps LLM tools at `maxTools` (default 96) when tool schema volume exceeds model limits (>128 tools), preserving critical system tools (`read_file`, `write_file`, etc.).
-- **[C10] Port & Daemon Isolation:** API server listens on `41789` (or `process.env.ASM_PORT`), reusing active background daemons without throwing `EADDRINUSE`.
-- **[C11] Magpie Host IPC Surface:** Prefers native `globalThis.magpie.api` IPC inside Magpie desktop; falls back to HTTP REST API on `127.0.0.1:41789`.
-
-### D. Safety Invariants & Release Hygiene
-- **[C12] WebView2 Dialog Invariant:** Zero native `window.confirm`, `window.alert`, or `prompt` calls in UI. Destructive actions use 2-step inline confirmations with a 4-second reset timer.
-- **[C13] Process Protection Invariant:** `killAgentProcesses` NEVER terminates protected GUI code editors (`antigravity.exe`, `cursor.exe`, `code.exe`, `windsurf.exe`, `opencode.exe`).
-- **[C14] Atomic User Backups:** Never overwrites pre-existing user configurations without creating a `.asm-bak` backup. Tracks managed files in `.asm-state/<ownerId>.json`.
-- **[C15] Zero-Hardcoded Machine Paths in Git:**
-  - `package.json`: `optionsExample.toolsRoot` must be `""`.
-  - `page/plugins-cache.json`: Ships with clean 0-count stub (no author drive paths).
-  - Root `LICENSE` (MIT) present.
-  - `.gitignore` ignores `*.asm-bak`, `.asm-state/`, and `LAST_ERROR.json`.
+### C. Reliability, Safety Invariants & Release Hygiene
+- **[C8–C11] Sanitization, Tool Ceiling & IPC:** Purges 0-byte/`{}` JSON stubs; caps tools via Smart Middleware (`maxTools`); isolates port `41789`; prefers Magpie IPC with REST/cache fallback.
+- **[C12–C15] Safety & Hygiene:** Zero `window.confirm`/`alert`/`prompt`; never kills protected GUI editors; atomic `.asm-bak` backups; zero hardcoded author drive paths in `package.json` or `page/plugins-cache.json`.
 
 ---
 
-## 3. Failure Triage & Diagnostics
-
-If a test fails during `/testforuniversal`:
-
-1. **Path Assertion Failures on Windows vs POSIX:**
-   Ensure test comparisons use `path.posix.join` or normalize backslashes before equality assertions.
-2. **Cache Pollution:**
-   Verify `process.env.ASM_TEST === "1"` is set so `updatePluginsCache` skips writing to `./page/plugins-cache.json`.
-3. **Smart Middleware Tool Count Mismatch:**
-   Verify that `onRequest(body, ctx)` returns `{ ...body, tools: finalTools }` rather than expecting in-place mutation.
-
+## 4. Failure Triage
+1. **Copy Prompt Drift Failure:** A new storage contract was detected in code but missing from `promptText` in `page/app.js` -> update Copy Prompt (bump `STORAGE_PROMPT_VERSION` in `page/app.js` & `page/index.html`) and tighten wording if over budget.
+2. **Path Assertion Failures (Windows vs POSIX):** Normalize backslashes or use `path.posix.join`.
+3. **Cache Pollution:** Always run tests with `ASM_TEST=1` and `NODE_ENV=test` (handled automatically by `tests/verify.mjs`).

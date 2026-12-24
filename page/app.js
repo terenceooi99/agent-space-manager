@@ -1220,6 +1220,24 @@
   let activeCategoryTab = "all";
   let categorySearchFilter = "";
   let currentSelection = { type: "ide", id: "antigravity" };
+  const pendingConnectTargets = new Set();
+  const DEFAULT_CONNECT_HINT = 'Toggle components to configure preferences. Click "Connect" to link and synchronize components with the active target agent.';
+  const PENDING_CONNECT_HINT = 'Click "Connect". Manually restart active target agent.';
+
+  function getSelectionKey() {
+    return `${currentSelection.type}:${currentSelection.id}`;
+  }
+
+  function updateConnectPendingUI() {
+    const isDirty = pendingConnectTargets.has(getSelectionKey());
+    const btn = $("connectBtn");
+    const hint = $("connectHintText");
+    if (btn) btn.classList.toggle("needs-connect", isDirty);
+    if (hint) {
+      hint.classList.toggle("needs-connect", isDirty);
+      hint.textContent = isDirty ? PENDING_CONNECT_HINT : DEFAULT_CONNECT_HINT;
+    }
+  }
   let autoSyncTimer = null;
   let draggedItem = null;
 
@@ -2839,7 +2857,7 @@
       if (plugin.rules?.length > 0) badges += `<span class="badge badge-rules">Rules</span>`;
       if (plugin.hasHooks) badges += `<span class="badge" style="background:rgba(234,88,12,0.15);color:#ea580c;">Hooks</span>`;
       if (linkedIds.length > 0) {
-        badges += `<span class="badge badge-linked" title="Enabling auto-enables linked components: ${escapeHtml(linkedIds.join(", "))}">🔗 Linked (${linkedIds.length})</span>`;
+        badges += `<span class="badge badge-linked" title="Enabling auto-enables linked components: ${escapeHtml(linkedIds.join(", "))}">Linked (${linkedIds.length})</span>`;
       }
 
       ensurePluginFiles(plugin);
@@ -3000,6 +3018,9 @@
           }
         }
 
+        pendingConnectTargets.add(getSelectionKey());
+        updateConnectPendingUI();
+
         const clearVerified = (compId) => {
           if (currentSelection.type === "ide" && verifiedStatusByIde[currentSelection.id]) {
             delete verifiedStatusByIde[currentSelection.id][compId];
@@ -3056,6 +3077,7 @@
 
       tableBody.appendChild(row);
     });
+    updateConnectPendingUI();
   }
 
   // Opens Add Project modal populated with an existing project's info
@@ -3495,7 +3517,7 @@
     }
 
     // Standardize Storage Structure Prompt Copy Button (with version display)
-    const STORAGE_PROMPT_VERSION = "V1.9";
+    const STORAGE_PROMPT_VERSION = "V1.10";
     const btnCopyPrompt = $("btnCopyStoragePrompt");
     if (btnCopyPrompt) {
       const originalText = `Copy Prompt (${STORAGE_PROMPT_VERSION})`;
@@ -3507,43 +3529,40 @@
 
         const promptText = `[Components Storage Specification & Upstream Rules Prompt ${STORAGE_PROMPT_VERSION}]
 
-${targetPathHeader}Organize Components Storage to match this layout, rules, and cleanup invariants:
+${targetPathHeader}Enforce this Components Storage layout, rules, and cleanup invariants:
 
-1. Directory Structure:
-<Components Storage Path>/
-├── plugins/<plugin-name>/    # plugin.json ("upstream" required), optional mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
-├── app/<app-name>/           # app.json ("id", "name", "version", "description", "upstream", optional "env"/"executable") + runtime files (e.g. ms-playwright; never in shared/)
-├── shared/                   # agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, and joint skill dirs (named after joining skills, e.g. stagehand-fastcrw)
-├── skills/                   # Standalone skills only
-└── hub-config.json, plugins.json, apps.json, skills.json
+1. Layout (<Components Storage Path>/):
+- plugins/<name>/: plugin.json ("upstream"), optional mcp_config.json, hooks.json, skills/<name>/SKILL.md, agents/<name>.md, rules/<name>.md
+- app/<name>/: app.json ("id","name","version","description","upstream", opt "env"/"executable") + runtimes (e.g. ms-playwright; never in shared/)
+- shared/: agent-connectors.json, handoff/<agent-id>/, _upstream_backups/, middleware-intents.json, _linked_components/ (*.json|*.md), joint skill dirs (named after joining skills, e.g. stagehand-fastcrw) — preserve always
+- skills/: standalone skills only; catalogs: hub-config.json, plugins.json, apps.json, skills.json
 
-2. Collision Avoidance, No Duplicate Standalone Copies & No Auto-Bridging:
-- Skill Name Collisions: Prefix colliding skill names across plugins with the plugin name (e.g. A-plan, B-plan). Disambiguate other name collisions with -1, -2, etc.
-- No Duplicate Standalone Copies: NEVER leave standalone copies in root \`skills/\`, \`rules/\`, \`agents/\`, or IDE native configs (\`~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}\`, \`~/.cursor/rules/\`, \`~/.claude/\`) when a component belongs to \`plugins/<plugin-name>/\`. Only remove/migrate pre-existing standalone duplicates matching the same \`upstream\`, name, or MCP server—do NOT replace them with new IDE junctions.
-- No Auto-Bridge or Auto-Enable Without Permission: Installing or adding a plugin, app, or skill to Components Storage MUST ONLY place files inside \`<Components Storage Path>\` (\`plugins/\`, \`app/\`, \`skills/\`). NEVER automatically create directory junctions, symlinks, materialized folders, or config entries inside ANY IDE native config directory (\`~/.gemini/config/{plugins,skills,rules,apps,mcp_config.json,hooks.json}\`, \`~/.cursor/\`, \`~/.claude/\`, \`~/.codeium/windsurf/\`, \`~/.config/opencode/\`, \`~/.codex/\`, etc.) and NEVER enable it in \`plugins.json\`/\`apps.json\`/\`skills.json\` unless the user explicitly asks to enable/bridge it for that IDE. Magpie (Agent Space Manager) exclusively manages enabling/disabling and bridging components into IDEs.
-- Plugin-Scoped MCP Paths: Keep relative script args (e.g. \`cdp_launcher.mjs\`) inside \`plugins/<plugin-name>/mcp_config.json\`—never copy relative plugin-internal args into top-level IDE \`mcp_config.json\`.
+2. Collisions, Duplicates & No Auto-Bridging:
+- Collisions: Prefix colliding plugin skills with plugin name (A-plan, B-plan); suffix other duplicates -1, -2.
+- No Duplicate Standalone Copies: Never keep plugin-owned copies in root skills/, rules/, agents/, or IDE configs (~/.gemini/config/{skills,rules,mcp_config.json,hooks.json}, ~/.cursor/rules/, ~/.claude/); remove old duplicates without adding junctions.
+- No Auto-Bridge or Auto-Enable Without Permission: Only write inside <Components Storage Path> (plugins/, app/, skills/). Never auto-create IDE junctions/symlinks/configs or auto-enable in catalogs without explicit user permission; Magpie manages activation.
+- Plugin-Scoped MCP Paths: Keep relative script args (e.g. cdp_launcher.mjs) inside plugins/<name>/mcp_config.json, never top-level IDE mcp_config.json.
 
-3. Shared Folder & App Component Folder:
-- Shared Folder (\`shared/\`): Preserve \`agent-connectors.json\`, \`handoff/\`, \`_upstream_backups/\`, \`middleware-intents.json\`, and joint tool dirs named after joining skills (e.g. \`stagehand-fastcrw\`); never treat \`shared/\` as removable.
-- App Component Folder (\`app/\`): Store standalone runtimes/binaries in \`app/<app-name>/\` with \`app.json\` (UTF-8 No BOM).
+3. Linked Components (shared/_linked_components/*.json|*.md):
+- For multi-component workflows (e.g. /browsernotdefault -> stagehand, fastcrw, lightpanda, ms-playwright), add a group (id, skills, components, bidirectional: true) so enabling one in Magpie auto-enables its linked components.
 
 4. Mandatory Upstream Links:
-- \`plugin.json\` & \`app.json\`: Include \`"upstream": "https://github.com/<owner>/<repo>"\`.
-- \`SKILL.md\`, \`rules/*.md\`, \`agents/*.md\`: Include \`upstream: "https://github.com/<owner>/<repo>"\` in YAML frontmatter.
+- plugin.json & app.json: "upstream": "https://github.com/<owner>/<repo>".
+- SKILL.md, rules/*.md, agents/*.md: upstream: "https://github.com/<owner>/<repo>" in YAML frontmatter.
 
-5. Complete Plugin & App Removal & Cleanup:
-- Concurrently remove ALL components related to that plugin or app: its \`plugins/\` or \`app/\` folder, bridged skills/agents/rules/apps junctions, MCP/hook entries, and trim and remove the plugin's registered intent keywords from \`shared/middleware-intents.json\`.
+5. Complete Removal & Cleanup:
+- Remove ALL related artifacts together: plugins/ or app/ dir, bridged junctions, MCP/hook entries, trim intents in shared/middleware-intents.json, and prune IDs in shared/_linked_components/.
 
-6. Centralized Weekly Update Checking & UTF-8 No BOM & Stability:
-- Centralized Weekly Update Checking: Remove and DO NOT create individual, local, or decentralized update scripts (\`update_checker.mjs\`, \`update_check_state.json\`); Agent Space Manager checks updates centrally on Monday whenever the user starts up Magpie.
-- Strict UTF-8 No BOM: Write all JSON/Markdown files in UTF-8 without BOM (never PowerShell 5.1 \`Out-File\`/\`Set-Content\` defaults).
-- One-Time Rearrangement Stability: If Components Storage was already arranged once, do not reorganize existing folders again unless explicitly requested.
+6. Updates, Encoding & Stability:
+- Centralized Weekly Update Checking: Remove and prohibit local updaters (update_checker.mjs, update_check_state.json); Magpie checks on Monday startup.
+- Strict UTF-8 without BOM for all JSON/Markdown (no PowerShell 5.1 defaults).
+- One-Time Rearrangement Stability: Do not reorganize existing folders unless explicitly requested.
 
-7. Initial Run Seeding & Smart Middleware Intents (\`shared/middleware-intents.json\`):
-- Initial Run Seeding: If \`shared/middleware-intents.json\` is missing or incomplete, inspect \`plugins/\` (\`plugin.json\`, \`mcp_config.json\`, \`skills/\`) and generate the initial shared/middleware-intents.json mapping tool patterns and intent keywords. Update on component add; trim on removal.
+7. Smart Middleware Intents (shared/middleware-intents.json):
+- Initial Run Seeding: If missing/incomplete, scan plugins/ and seed shared/middleware-intents.json (tool patterns + intent keywords). Update on add; trim on removal.
 
 8. Mandatory Persistent Agent Rule:
-Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule.md\`) ALWAYS TRIGGERED whenever an addendum, creation, modification, edit, or removal of any component in the Components Storage Path (${storagePath || "Components Storage Path"}) occurs, enforcing Rules 1–7 above (layout, collision prefixing, no duplicate standalone skills/rules/agents/MCPs/hooks, NO auto-bridging/junctioning or auto-enabling into IDE native configs without explicit user permission or Magpie activation, upstream links, complete removal + intent trimming, centralized Monday updates, UTF-8 No BOM, one-time stability, and \`shared/\` preservation).`;
+- Install .agents/rules/components-storage-upstream-rule.md ALWAYS TRIGGERED on addendum, edit, or removal in ${storagePath || "Components Storage Path"}, enforcing Rules 1–7.`;
 
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4014,6 +4033,7 @@ Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule
           indicator.className = "sync-indicator syncing";
         }
 
+        const connectKey = getSelectionKey();
         try {
           // 1. Ensure current configuration preferences are persisted first and dispatch connect request
           await persistConfig(false, { connect: true, sync: true, connectTarget: target });
@@ -4027,6 +4047,8 @@ Install a persistent rule (e.g. \`.agents/rules/components-storage-upstream-rule
           }
 
           if (connectRes && connectRes.success !== false) {
+            pendingConnectTargets.delete(connectKey);
+            updateConnectPendingUI();
             let syncResult = connectRes.result || connectRes.sync;
             if (connectRes.sync?.results) {
               for (const r of connectRes.sync.results) {

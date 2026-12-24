@@ -21,7 +21,10 @@ import {
   detectAgentConfigPath,
   getEffectiveHubRoot,
   expandHomePath,
+  loadLinkedComponents,
+  applyLinkedComponentsAutoEnable,
 } from "../manager.mjs";
+import { selectTestsForFiles } from "./verify.mjs";
 
 import {
   getAppDataDir,
@@ -189,5 +192,43 @@ test("Any Condition Setup Verification Suite", async (t) => {
         `plugins-cache.json must not ship with author's private path, found: ${cacheData.path}`
       );
     }
+  });
+
+  await t.test("Condition 8: App components & shared/_linked_components work safely from clean slate", () => {
+    const tempHub = fs.mkdtempSync(path.join(os.tmpdir(), "asm-app-linked-"));
+    try {
+      // Missing _linked_components folder returns [] cleanly
+      assert.deepEqual(loadLinkedComponents(tempHub), []);
+
+      // Seed plugin + standalone app + linked group
+      fs.mkdirSync(path.join(tempHub, "plugins", "stagehand"), { recursive: true });
+      fs.writeFileSync(path.join(tempHub, "plugins", "stagehand", "plugin.json"), JSON.stringify({ name: "stagehand" }), "utf8");
+      fs.mkdirSync(path.join(tempHub, "app", "ms-playwright"), { recursive: true });
+      fs.writeFileSync(path.join(tempHub, "app", "ms-playwright", "app.json"), JSON.stringify({ id: "ms-playwright", name: "ms-playwright" }), "utf8");
+      fs.mkdirSync(path.join(tempHub, "shared", "_linked_components"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tempHub, "shared", "_linked_components", "browser.json"),
+        JSON.stringify({ id: "browser", components: ["stagehand", "ms-playwright"], bidirectional: true }),
+        "utf8"
+      );
+
+      const plugins = scanPlugins(tempHub);
+      const cats = buildCategoriesRegistry(plugins, tempHub);
+      assert.equal(cats.apps.length, 1);
+      const expanded = applyLinkedComponentsAutoEnable({}, { stagehand: true }, tempHub, plugins);
+      assert.equal(expanded.plugins["ms-playwright"], true);
+    } finally {
+      fs.rmSync(tempHub, { recursive: true, force: true });
+    }
+  });
+
+  await t.test("Condition 9: Selective verification runner targets relevant suites and guards Copy Prompt sync", () => {
+    const linkedSel = selectTestsForFiles(["manager.mjs"], () => "+loadLinkedComponents");
+    assert.ok(linkedSel.tests.includes("tests/linked-components.test.mjs"));
+    assert.ok(linkedSel.tests.includes("tests/copy-prompt-sync.test.mjs"));
+    assert.ok(linkedSel.tests.length < 10, "Selective runner must not run every test file for a narrow edit");
+
+    const mwSel = selectTestsForFiles(["smart-tools.middleware.js"]);
+    assert.deepEqual(mwSel.tests, ["tests/copy-prompt-sync.test.mjs", "tests/middleware.test.mjs"]);
   });
 });

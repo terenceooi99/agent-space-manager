@@ -40,6 +40,7 @@ Every component stored in the Components Storage Path MUST adhere to the standar
 │   ├── handoff/              # Cross-agent delegation and task handoff inboxes
 │   │   └── <agent-id>/       # Target agent inbox queue
 │   ├── _upstream_backups/    # Pre-update backups and component snapshots
+│   ├── _linked_components/   # Multi-component auto-enable groups (*.json / *.md, e.g. browsernotdefault.json)
 │   ├── middleware-intents.json # Dynamic user & agent Smart Middleware intent keyword registry
 │   └── <shared-tool-dirs>/   # Shared runtime states, engines, caches; named after joining skills (e.g. stagehand-fastcrw)
 ├── app/              # Standalone application runtimes, browser binaries & desktop/CLI tools
@@ -67,8 +68,9 @@ The `<Components Storage Path>/shared` folder serves as the centralized cross-ag
 2. **`handoff/`**: Inter-agent handoff queues. Enables asynchronous task delegation and context packet transfers between agents across different IDEs.
 3. **`_upstream_backups/`**: Centralized safety backups created prior to weekly upstream component updates or synchronization runs.
 4. **`middleware-intents.json`**: Dynamic user and agent Smart Middleware intent keyword registry. Maps tool patterns to user intent keywords so the tool gateway prioritizes domain tools without exceeding context limits.
-5. **Shared Tooling & Skill-Naming Convention**: Shared runtime caches, browser automation tools, and routing engines accessible universally across all connected agents without redundant duplication. Any subfolder created in `shared/` for joint or multi-skill tooling **MUST be named after the joining skills** (e.g. `stagehand-fastcrw` representing the joined capability of `stagehand` and `fastcrw`, `omniroute`).
-6. **Preservation Invariant**: NEVER treat the `shared/` directory or its internal files as loose components, and never delete or clear user-managed handoffs, shared configs, or `middleware-intents.json` during plugin cleanup.
+5. **`_linked_components/`**: Linked-component manifests (`*.json` or `*.md`, e.g. `browsernotdefault.json`) declaring groups of plugins/apps (`id`, `skills`, `components`, `bidirectional`) that must be auto-enabled together in Magpie whenever any one component in the group is enabled.
+6. **Shared Tooling & Skill-Naming Convention**: Shared runtime caches, browser automation tools, and routing engines accessible universally across all connected agents without redundant duplication. Any subfolder created in `shared/` for joint or multi-skill tooling **MUST be named after the joining skills** (e.g. `stagehand-fastcrw` representing the joined capability of `stagehand` and `fastcrw`, `omniroute`).
+7. **Preservation Invariant**: NEVER treat the `shared/` directory or its internal files as loose components, and never delete or clear user-managed handoffs, shared configs, `_linked_components/`, or `middleware-intents.json` during plugin cleanup.
 
 ---
 
@@ -105,6 +107,7 @@ When the user requests removing, deleting, or uninstalling a plugin:
   5. All MCP servers declared in `plugins/<plugin-name>/mcp_config.json` from agent configurations.
   6. All hooks declared in `plugins/<plugin-name>/hooks.json` from agent configurations.
   7. All Smart Middleware intent entries in `<Components Storage Path>/shared/middleware-intents.json`: trim and remove the target plugin's intent keywords and tool patterns so no dead or stale intent mappings remain.
+  8. Any stale component references inside `<Components Storage Path>/shared/_linked_components/`: prune the removed component ID (and delete the group file if fewer than 2 components remain).
 - Ensure that no dangling symlinks/junctions, orphaned directories, ghost config entries, or leftover intent keywords remain in Components Storage or connected agents.
 
 ---

@@ -706,6 +706,18 @@ input:checked + .slider:before {
 .btn-primary:hover {
   background: #1d4ed8;
 }
+.btn-primary.needs-connect {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: transparent;
+}
+.btn-primary.needs-connect:hover {
+  background: #b91c1c;
+}
+.hint.needs-connect {
+  color: #ef4444;
+  font-weight: 500;
+}
 
 .btn-edit-text {
   background: transparent;

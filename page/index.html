@@ -134,7 +134,7 @@
       <div class="prompt-desc">
         Ask your AI agent to enforce standard layouts, record upstream links, and install rules for component addendum/edits.
       </div>
-      <button type="button" class="btn-copy-prompt" id="btnCopyStoragePrompt" title="Copy prompt for your AI agent to standardize Components Storage file structure (plugins, app, shared, skills), prevent auto-bridging or auto-enabling into IDEs without permission, enforce upstream links, clean up plugins/apps, enforce UTF-8 No BOM encoding, respect one-time rearrangement stability, preserve shared cross-agent communication folders, maintain dynamic Smart Middleware intent rules, and install rules">Copy Prompt (V1.9)</button>
+      <button type="button" class="btn-copy-prompt" id="btnCopyStoragePrompt" title="Copy prompt for your AI agent to standardize Components Storage layout (plugins, app, shared, _linked_components, skills), enforce upstream links, no auto-bridging, linked-component groups, UTF-8 No BOM, cleanup, and persistent rules">Copy Prompt (V1.10)</button>
     </div>
     
     <!-- Tile 4: Gateway Tool Optimization (Adjustable Cap with "Default" button) -->
@@ -189,7 +189,7 @@
           <button type="button" class="btn-sm btn-primary" id="connectBtn" title="Manually connect and synchronize enabled components to target agent">Connect</button>
         </div>
       </div>
-      <p class="hint">Toggle components to configure preferences. Click "Connect" to link and synchronize components with the active target agent.</p>
+      <p class="hint" id="connectHintText">Toggle components to configure preferences. Click "Connect" to link and synchronize components with the active target agent.</p>
 
       <div class="active-target-bar">
         <span id="activeContextText">Target: <strong>Antigravity (Global)</strong></span>
