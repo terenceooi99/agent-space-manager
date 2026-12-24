@@ -6,7 +6,7 @@
 
 **面向 [Magpie](https://usemagpie.ai) 的通用多 IDE 与多 Agent 组件编排器，内置基于意图的动态工具网关**。
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [更新日志 (Changelog)](CHANGELOG.md)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/terenceooi99/agent-space-manager/master/assets/screenshot.png" alt="Agent Space Manager 界面截图" width="100%">
