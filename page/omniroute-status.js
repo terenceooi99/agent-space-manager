@@ -1,1 +1,1 @@
-window.__OMNIROUTE_STATUS__ = {"installed":true,"running":false,"port":20128,"url":"http://localhost:20128","statusCode":null,"action":"status","nonce":null,"checkedAt":1798125126335};
+window.__OMNIROUTE_STATUS__ = {"installed":true,"running":false,"port":20128,"url":"http://localhost:20128","statusCode":null,"action":"status","nonce":null,"checkedAt":1798125599328};

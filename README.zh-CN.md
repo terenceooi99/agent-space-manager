@@ -8,6 +8,10 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/terenceooi99/agent-space-manager/master/assets/screenshot.png" alt="Agent Space Manager 界面截图" width="100%">
+</p>
+
 ---
 
 ## 核心定位与设计理念

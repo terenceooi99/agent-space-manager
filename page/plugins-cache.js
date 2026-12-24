@@ -1,7 +1,7 @@
 window.__PLUGINS_CACHE__ = {
   "path": "",
   "count": 12,
-  "updatedAt": 1798125126326,
+  "updatedAt": 1798125599322,
   "plugins": [
     {
       "id": "claude-obsidian",
@@ -3193,7 +3193,7 @@ window.__PLUGINS_CACHE__ = {
       "sourceFile": "D:\\Software\\AI Agent Space\\shared\\_linked_components\\browsernotdefault.json"
     }
   ],
-  "storageHash": "f43ad47e76f4e982918e13776653102e6d25a08e6409803f46da90cede8fc0ba",
+  "storageHash": "ad0121f2b804d2200f21617e9d8ef0a30ff887f04ff9a330b1e1944eb7e45fd7",
   "storageModified": false,
   "storageDiffSummary": "Components Storage Path is up to date (no changes detected)"
 };
